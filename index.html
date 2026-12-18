@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ajax -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.8.3/jquery.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jqueryui/1.9.2/jquery-ui.min.js"></script>
+<!-- Custom CSS -->
+<link rel="stylesheet" type="text/css" href="css/flipbook.style.css">
+<link rel="stylesheet" type="text/css" href="css/footer.css">
+<link rel="stylesheet" type="text/css" href="css/font-awesome.css">
+<!-- Bootstrap CSS -->
+<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+
+<script src="js/flipbook.min.js"></script>
+
+<style type="text/css">
+    body {
+        background-color: #f6f6f6;
+        position: relative;
+    }
+
+    /* Dekorasi latar lembut (motif cahaya) */
+    body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background:
+            radial-gradient(circle at 12% 8%, rgba(255,140,70,0.10) 0%, transparent 45%),
+            radial-gradient(circle at 88% 92%, rgba(180,210,255,0.14) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(255,255,255,0.5) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    /* =========================================================
+       BUKU 3D TIMBUL — SUDUT SIKU + BAYANGAN BUKU
+       ========================================================= */
+    .bookshelf .thumb {
+        display: inline-block;
+        cursor: pointer;
+        margin: 0px 0.5%;
+        width: 15% !important;
+        max-width: 120px;
+        position: relative;
+        border-radius: 0 !important;         /* sudut siku */
+        background: #fff;
+        overflow: hidden;
+        transform: translateZ(0);
+
+        /* BAYANGAN BUKU — 3 lapis:
+           1) bayangan jatuh dekat (kontak dengan rak)
+           2) bayangan jatuh jauh (kedalaman)
+           3) bayangan samping kiri (spine) */
+        box-shadow:
+            0 6px 10px rgba(0,0,0,0.35),
+            0 14px 28px rgba(0,0,0,0.22),
+            -3px 4px 0 rgba(0,0,0,0.10);
+
+        transition: transform .35s cubic-bezier(.2,.8,.2,1),
+                    box-shadow .35s ease;
+    }
+
+    /* SPINE BUKU — gradasi gelap di sisi kiri */
+    .bookshelf .thumb::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0;
+        width: 6px;
+        height: 100%;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(90deg,
+            rgba(0,0,0,0.48) 0%,
+            rgba(0,0,0,0.18) 40%,
+            rgba(0,0,0,0.04) 75%,
+            transparent 100%);
+    }
+
+    /* TEPI HALAMAN — highlight terang di sisi kanan */
+    .bookshelf .thumb::after {
+        content: "";
+        position: absolute;
+        top: 0; right: 0;
+        width: 3px;
+        height: 100%;
+        z-index: 2;
+        pointer-events: none;
+        background: linear-gradient(270deg,
+            rgba(255,255,255,0.70) 0%,
+            rgba(255,255,255,0.18) 60%,
+            transparent 100%);
+    }
+
+    .bookshelf .thumb img {
+        width: 100%;
+        display: block;
+        vertical-align: top;
+        border-radius: 0 !important;         /* sudut siku */
+        transition: transform .35s ease;
+    }
+
+    /* HOVER — buku terangkat + miring halus + glow oranye */
+    .bookshelf .thumb:hover {
+        transform: translateY(-6px) rotate(-1.5deg);
+        box-shadow:
+            0 14px 22px rgba(0,0,0,0.42),
+            0 26px 48px rgba(0,0,0,0.26),
+            -4px 6px 0 rgba(0,0,0,0.12),
+            0 0 22px rgba(255,120,60,0.38);
+    }
+
+    /* =========================================================
+       RAK BUKU (bookshelf)
+       ========================================================= */
+    .bookshelf .shelf-img {
+        z-index: 0;
+        height: auto;
+        max-width: 100%;
+        vertical-align: top;
+        margin-top: -12px;
+    }
+    .bookshelf .covers {
+        width: 100%;
+        height: auto;
+        z-index: 99;
+        position: relative;
+        text-align: center;
+    }
+    .bookshelf {
+        text-align: center;
+        padding: 0px;
+    }
+
+    /* =========================================================
+       PAGINATION
+       ========================================================= */
+    .pagination > li > a,
+    .pagination > li > span {
+        color: #c0392b;
+    }
+    .pagination > li > a:hover,
+    .pagination > li > span:hover {
+        color: #c0392b !important;
+    }
+    .pagination > li.active > a {
+        background-color: #c0392b !important;
+        border: 0;
+        color: #fff;
+    }
+</style>
+
+<link rel="shortcut icon" href="images/KPK_Logo.svg">
+<title>Home — KPK Digital Library</title>
+
+</head>
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <a class="navbar-brand" href="#">
+            <img src="images/logo.png" alt="KPK LOGO" width="150">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <form class="form-inline ml-auto">
+                <input class="form-control mr-sm-2" type="search" placeholder="Search PDF..." aria-label="Search">
+                <button class="btn btn-outline-danger my-2 my-sm-0" type="submit">Search</button>
+            </form>
+        </div>
+    </nav>
+    <!-- ================= END HEADER ================= -->
+
+    <br><br><br><br><br>
+
+    <!-- ================= PDF HERE ================= -->
+    <div class="bookshelf">
+        <div class="covers">
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+        </div>
+        <img class="shelf-img" src="images/shelf_wood.png" alt="Shelf Wood">
+    </div>
+    <br>
+    <div class="bookshelf">
+        <div class="covers">
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+        </div>
+        <img class="shelf-img" src="images/shelf_glass.png" alt="Shelf Glass">
+    </div>
+    <div class="bookshelf">
+        <div class="covers">
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+            <div class="thumb book-1">
+                <a href="v-pdf.html"><img src="images/book2/1.jpg" alt="Cover Buku"></a>
+            </div>
+        </div>
+        <img class="shelf-img" src="images/shelf_metal.png" alt="Shelf Metal">
+    </div>
+    <!-- ================= END PDF ================= -->
+
+    <!-- ================= PAGINATION ================= -->
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item disabled">
+                <a class="page-link" href="#" tabindex="-1" aria-disabled="true">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+            <li class="page-item"><a class="page-link" href="#">2</a></li>
+            <li class="page-item"><a class="page-link" href="#">3</a></li>
+            <li class="page-item">
+                <a class="page-link" href="#">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+    <!-- ================= END PAGINATION ================= -->
+
+    <!-- ================= FOOTER ================= -->
+    <section id="footer" class="footer">
+        <div class="container">
+            <p class="copyright">
+                Hak Cipta © 2017 Komisi Pemberantasan Korupsi. Semua Hak Dilindungi.
+            </p>
+        </div>
+    </section>
+    <!-- ================= END FOOTER ================= -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
+
+</body>
+</html>
