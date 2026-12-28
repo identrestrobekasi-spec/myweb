@@ -615,6 +615,33 @@
                 </div>
             </section>
 
+            <!-- Cadangan & Sinkronisasi Data -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="refresh-cw" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">Cadangan &amp; Sinkronisasi Data</h2>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-xs text-neutral-400">
+                        Unduh cadangan untuk memindahkan data ke perangkat lain, lalu impor file cadangan di perangkat tujuan.
+                        Data formulir dan pengaturan aplikasi akan disertakan; file foto tidak disertakan. Impor akan mengganti data lokal.
+                    </p>
+                    <input type="file" id="importDataFile" accept="application/json,.json" class="hidden">
+                    <div class="flex flex-col sm:flex-row justify-end gap-3">
+                        <button type="button" id="importDataBtn"
+                            class="px-5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 hover:bg-neutral-800 text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            Impor / Sinkronkan
+                        </button>
+                        <button type="button" id="exportDataBtn"
+                            class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Unduh Cadangan
+                        </button>
+                    </div>
+                </div>
+            </section>
+
             <!-- Pengaturan Daftar Anggota Pelapor -->
             <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
                 <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center justify-between gap-2">
@@ -941,6 +968,8 @@
         const tabSettingsBtn = document.getElementById('tabSettingsBtn');
         const tabFormContent = document.getElementById('tabFormContent');
         const tabSettingsContent = document.getElementById('tabSettingsContent');
+        const SETTINGS_KEY = 'qw84_settings';
+        const FORM_DATA_KEY = 'qw84_form_data';
 
         function switchTab(tab) {
             if (!tabFormContent || !tabSettingsContent || !tabFormBtn || !tabSettingsBtn) return;
@@ -1140,17 +1169,17 @@
                 row.innerHTML = `
                     <div class="sm:col-span-4">
                         <label class="block text-[11px] text-neutral-400 mb-1">Label Tampilan (${idx + 1})</label>
-                        <input type="text" data-field="label" data-idx="${idx}" value="${a.label || ''}" placeholder="Aiptu Kiswantoro"
+                        <input type="text" data-field="label" data-idx="${idx}" value="${escapeHtml(a.label || '')}" placeholder="Aiptu Kiswantoro"
                             class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
                     <div class="sm:col-span-4">
                         <label class="block text-[11px] text-neutral-400 mb-1">Nama Tanda Tangan</label>
-                        <input type="text" data-field="nama" data-idx="${idx}" value="${a.nama || ''}" placeholder="KISWANTORO"
+                        <input type="text" data-field="nama" data-idx="${idx}" value="${escapeHtml(a.nama || '')}" placeholder="KISWANTORO"
                             class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
                     <div class="sm:col-span-3">
                         <label class="block text-[11px] text-neutral-400 mb-1">Pangkat &amp; NRP</label>
-                        <input type="text" data-field="pangkat" data-idx="${idx}" value="${a.pangkat || ''}" placeholder="AIPTU NRP ..."
+                        <input type="text" data-field="pangkat" data-idx="${idx}" value="${escapeHtml(a.pangkat || '')}" placeholder="AIPTU NRP ..."
                             class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
                     </div>
                     <div class="sm:col-span-1 flex justify-end">
@@ -1422,6 +1451,153 @@
             });
         }
         loadPolsekList();
+
+        // === Cadangan dan sinkronisasi data antarperangkat ===
+        const exportDataBtn = document.getElementById('exportDataBtn');
+        const importDataBtn = document.getElementById('importDataBtn');
+        const importDataFile = document.getElementById('importDataFile');
+        const BACKUP_STORAGE_KEYS = [SETTINGS_KEY, ANGGOTA_KEY, POLSEK_KEY];
+        const BACKUP_APP_ID = 'QW8-4_SCI';
+
+        function getFormData() {
+            return Array.from(qwForm.elements).reduce((data, element) => {
+                if (!element.id || element.type === 'file' || element.type === 'submit' || element.type === 'button') {
+                    return data;
+                }
+                data[element.id] = element.type === 'checkbox' || element.type === 'radio'
+                    ? { value: element.value, checked: element.checked }
+                    : element.value;
+                return data;
+            }, {});
+        }
+
+        function saveFormData() {
+            try {
+                localStorage.setItem(FORM_DATA_KEY, JSON.stringify(getFormData()));
+            } catch (error) {
+                console.error('Gagal menyimpan data formulir:', error);
+            }
+        }
+
+        function restoreFormData(data) {
+            if (!data || typeof data !== 'object' || Array.isArray(data)) return;
+            Array.from(qwForm.elements).forEach((element) => {
+                if (!element.id || !Object.prototype.hasOwnProperty.call(data, element.id)) return;
+                const saved = data[element.id];
+                if (element.type === 'checkbox' || element.type === 'radio') {
+                    if (saved && typeof saved === 'object' && typeof saved.checked === 'boolean') {
+                        element.checked = saved.checked;
+                    }
+                } else if (typeof saved === 'string') {
+                    element.value = saved;
+                }
+            });
+        }
+
+        try {
+            const savedFormData = localStorage.getItem(FORM_DATA_KEY);
+            if (savedFormData) restoreFormData(JSON.parse(savedFormData));
+        } catch (error) {
+            console.error('Gagal memuat data formulir tersimpan:', error);
+        }
+        qwForm.addEventListener('input', saveFormData);
+        qwForm.addEventListener('change', saveFormData);
+
+        function createDataBackup() {
+            const storage = {};
+            BACKUP_STORAGE_KEYS.forEach((key) => {
+                const value = localStorage.getItem(key);
+                if (value !== null) storage[key] = JSON.parse(value);
+            });
+            return {
+                app: BACKUP_APP_ID,
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                form: getFormData(),
+                storage
+            };
+        }
+
+        function isValidBackup(backup) {
+            if (!backup || backup.app !== BACKUP_APP_ID || backup.version !== 1 ||
+                !backup.form || typeof backup.form !== 'object' || Array.isArray(backup.form) ||
+                !backup.storage || typeof backup.storage !== 'object' || Array.isArray(backup.storage)) {
+                return false;
+            }
+            if (Object.keys(backup.storage).some((key) => !BACKUP_STORAGE_KEYS.includes(key))) return false;
+            const anggota = backup.storage[ANGGOTA_KEY];
+            if (anggota !== undefined && (!Array.isArray(anggota) || anggota.length === 0 ||
+                anggota.some((item) => !item || typeof item !== 'object' ||
+                    ['label', 'nama', 'pangkat'].some((key) => typeof item[key] !== 'string' || item[key].length > 500)))) {
+                return false;
+            }
+            const polsek = backup.storage[POLSEK_KEY];
+            if (polsek !== undefined && (!Array.isArray(polsek) || polsek.length === 0 ||
+                polsek.some((item) => typeof item !== 'string' || item.length > 200))) {
+                return false;
+            }
+            const settings = backup.storage[SETTINGS_KEY];
+            if (settings !== undefined && (!settings || typeof settings !== 'object' || Array.isArray(settings))) {
+                return false;
+            }
+            return true;
+        }
+
+        if (exportDataBtn) {
+            exportDataBtn.addEventListener('click', () => {
+                try {
+                    const backup = createDataBackup();
+                    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `cadangan-QW8-4_${new Date().toISOString().slice(0, 10)}.json`;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    showToast('Cadangan data berhasil diunduh.');
+                } catch (error) {
+                    console.error('Gagal membuat cadangan data:', error);
+                    showToast('Gagal membuat cadangan data. Periksa penyimpanan browser.', true);
+                }
+            });
+        }
+
+        if (importDataBtn && importDataFile) {
+            importDataBtn.addEventListener('click', () => importDataFile.click());
+            importDataFile.addEventListener('change', async () => {
+                const file = importDataFile.files && importDataFile.files[0];
+                if (!file) return;
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Ukuran file cadangan maksimal 5 MB.', true);
+                    importDataFile.value = '';
+                    return;
+                }
+                try {
+                    const backup = JSON.parse(await file.text());
+                    if (!isValidBackup(backup)) {
+                        showToast('File bukan cadangan QW8.4 yang valid.', true);
+                        return;
+                    }
+                    if (!window.confirm('Impor akan mengganti data dan pengaturan lokal dengan isi cadangan. Lanjutkan?')) return;
+                    BACKUP_STORAGE_KEYS.forEach((key) => {
+                        if (Object.prototype.hasOwnProperty.call(backup.storage, key)) {
+                            localStorage.setItem(key, JSON.stringify(backup.storage[key]));
+                        } else {
+                            localStorage.removeItem(key);
+                        }
+                    });
+                    localStorage.setItem(FORM_DATA_KEY, JSON.stringify(backup.form));
+                    window.location.reload();
+                } catch (error) {
+                    console.error('Gagal mengimpor cadangan data:', error);
+                    showToast('Gagal membaca atau menerapkan file cadangan.', true);
+                } finally {
+                    importDataFile.value = '';
+                }
+            });
+        }
 
         // === Helper Ringkasan Laporan ===
         function buildReportSummary() {
