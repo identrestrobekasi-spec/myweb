@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Laporan QW8.4 - Olah TKP Ilmiah</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- docx library for generating .docx files in browser -->
+    <script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+    <!-- FileSaver.js for downloading the generated blob -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Leaflet CSS & JS for Interactive Map Picker -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f97316;
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header Navigation -->
+    <header class="sticky top-0 z-40 bg-neutral-950/90 backdrop-blur border-b border-neutral-800">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-orange-600/20 border border-orange-500/40 flex items-center justify-center text-orange-400">
+                    <i data-lucide="shield" class="w-5 h-5"></i>
+                </div>
+                <div class="leading-tight">
+                    <div class="text-sm font-bold text-white tracking-tight">QW8.4 SCI</div>
+                    <div class="text-[11px] text-neutral-400 hidden sm:block">Polres Metro Bekasi</div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex items-center bg-neutral-900 border border-neutral-800 p-1 rounded-xl">
+                <button type="button" id="tabFormBtn"
+                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-600 text-white transition flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Formulir</span>
+                </button>
+                <button type="button" id="tabSettingsBtn"
+                    class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-400 hover:text-white transition flex items-center gap-1.5">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Pengaturan</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast" class="fixed top-20 right-5 z-50 hidden transform transition-all duration-300 ease-in-out">
+        <div class="bg-neutral-900 border border-orange-500/40 text-white px-5 py-3 rounded-xl shadow-lg flex items-center space-x-3">
+            <i id="toast-icon" data-lucide="check-circle" class="w-5 h-5 text-orange-400"></i>
+            <span id="toast-message" class="text-sm font-medium">Pesan</span>
+        </div>
+    </div>
+
+    <main class="flex-1 w-full max-w-4xl mx-auto py-6 px-3 sm:px-6 lg:px-8">
+        <!-- Tab 1: Formulir -->
+        <div id="tabFormContent">
+        <!-- Header Card (Disembunyikan) -->
+        <div class="hidden bg-neutral-900 border border-neutral-800 text-white rounded-2xl shadow-lg p-6 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <!-- Badge Quick Wins 8 disembunyikan -->
+                    <div class="hidden inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-500/15 text-orange-400 border border-orange-500/30 mb-2">
+                        Quick Wins 8 • KUHP/KUHAP &amp; SCI
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                        QW8.4 Olah TKP Ilmiah &amp; Identifikasi Korban
+                    </h1>
+                    <p class="text-neutral-400 text-sm mt-1">
+                        Penanggung jawab: Inafis / Labfor / Dokpol
+                    </p>
+                </div>
+                <div class="bg-neutral-950 rounded-xl p-3 border border-neutral-800 text-xs space-y-1 shrink-0">
+                    <div class="text-neutral-400 font-medium">Nama File Output:</div>
+                    <div id="filename-preview" class="font-mono font-semibold text-orange-400 break-all">
+                        QW8.4 13-12-2026.docx
+                    </div>
+                </div>
+            </div>
+
+            <!-- Target Tonggak -->
+            <div class="mt-5 pt-4 border-t border-neutral-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-neutral-300">
+                <div class="bg-neutral-950/60 border border-neutral-800 rounded-lg p-2.5">
+                    <span class="font-bold text-orange-400">H30:</span> SOP, kebutuhan dukungan ahli dan fasilitas penanganan dipetakan.
+                </div>
+                <div class="bg-neutral-950/60 border border-neutral-800 rounded-lg p-2.5">
+                    <span class="font-bold text-orange-400">H60:</span> Olah TKP serta pemeriksaan ilmiah/identifikasi dijalankan.
+                </div>
+                <div class="bg-neutral-950/60 border border-neutral-800 rounded-lg p-2.5">
+                    <span class="font-bold text-orange-400">H100:</span> Hasil identifikasi, kendala dan tindak lanjut dievaluasi.
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <form id="qwForm" class="space-y-6">
+
+            <!-- Section 0: Isi Otomatis dengan OCR -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-orange-500/30 overflow-hidden">
+                <div class="bg-orange-500/10 px-6 py-3.5 border-b border-orange-500/20 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="scan-text" class="w-5 h-5 text-orange-400"></i>
+                        <h2 class="text-sm sm:text-base font-bold text-white">Isi Otomatis dengan OCR</h2>
+                    </div>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30">Beta</span>
+                </div>
+                <div class="p-5 space-y-3">
+                    <p class="text-xs text-neutral-400">
+                        Unggah foto laporan/dokumen/tangkapan layar teks. Sistem akan membaca teks (Bahasa Indonesia) dan mencoba mengisi otomatis <span class="text-orange-400">Nomor LP</span>, <span class="text-orange-400">Tanggal</span>, <span class="text-orange-400">Nama Tempat</span>, <span class="text-orange-400">Koordinat</span>, dan <span class="text-orange-400">Uraian</span>.
+                    </p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <label for="ocrFile" class="cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition">
+                            <i data-lucide="upload" class="w-4 h-4 mr-2"></i>
+                            Pilih Gambar untuk OCR
+                        </label>
+                        <input type="file" id="ocrFile" accept="image/png, image/jpeg, image/jpg, image/webp" class="hidden">
+                        <label for="ocrCamera" class="cursor-pointer inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-orange-500/40 text-orange-400 text-sm font-semibold transition">
+                            <i data-lucide="camera" class="w-4 h-4 mr-2"></i>
+                            Kamera OCR
+                        </label>
+                        <input type="file" id="ocrCamera" accept="image/*" capture="environment" class="hidden">
+                        <span id="ocrStatus" class="text-xs text-neutral-400">Belum ada gambar dipindai.</span>
+                    </div>
+                    <!-- Progress Bar -->
+                    <div id="ocrProgressWrap" class="hidden w-full bg-neutral-950 rounded-full h-2.5 border border-neutral-800 overflow-hidden">
+                        <div id="ocrProgressBar" class="bg-orange-500 h-2.5 transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <!-- Raw OCR Text Preview -->
+                    <div id="ocrResultWrap" class="hidden space-y-2 pt-2">
+                        <div class="flex items-center justify-between">
+                            <label for="ocrRawText" class="text-xs font-medium text-neutral-300">Teks Hasil Pindai OCR:</label>
+                            <button type="button" id="applyOcrBtn" class="text-xs font-semibold text-orange-400 hover:text-orange-300 transition">
+                                Terapkan Ulang ke Form
+                            </button>
+                        </div>
+                        <textarea id="ocrRawText" rows="4" readonly
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 px-3 py-2 text-xs font-mono focus:outline-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: Identitas Laporan -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="file-text" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">1. Identitas Laporan</h2>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Hidden Polda & Polres -->
+                    <input type="hidden" id="polda" value="Metro Jaya">
+                    <input type="hidden" id="polres" value="Polres Metro Bekasi">
+
+                    <div>
+                        <label for="polsek" class="block text-sm font-medium text-neutral-300 mb-1">Polsek <span class="text-xs text-neutral-500 font-normal">(Kabupaten Bekasi)</span></label>
+                        <select id="polsek"
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            <option value="">-- Tingkat Polres (Kosongkan) --</option>
+                            <option value="Polsek Cikarang Pusat" selected>Polsek Cikarang Pusat</option>
+                            <option value="Polsek Cikarang Utara">Polsek Cikarang Utara</option>
+                            <option value="Polsek Cikarang Barat">Polsek Cikarang Barat</option>
+                            <option value="Polsek Cikarang Selatan">Polsek Cikarang Selatan</option>
+                            <option value="Polsek Cikarang Timur">Polsek Cikarang Timur</option>
+                            <option value="Polsek Cibarusah">Polsek Cibarusah</option>
+                            <option value="Polsek Serang Baru">Polsek Serang Baru</option>
+                            <option value="Polsek Setu">Polsek Setu</option>
+                            <option value="Polsek Tambun Selatan">Polsek Tambun Selatan</option>
+                            <option value="Polsek Tambun Utara">Polsek Tambun Utara</option>
+                            <option value="Polsek Cibitung">Polsek Cibitung</option>
+                            <option value="Polsek Babelan">Polsek Babelan</option>
+                            <option value="Polsek Tarumajaya">Polsek Tarumajaya</option>
+                            <option value="Polsek Tambelang">Polsek Tambelang</option>
+                            <option value="Polsek Sukawangi">Polsek Sukawangi</option>
+                            <option value="Polsek Sukatani">Polsek Sukatani</option>
+                            <option value="Polsek Kedung Waringin">Polsek Kedung Waringin</option>
+                            <option value="Polsek Pebayuran">Polsek Pebayuran</option>
+                            <option value="Polsek Cabang Bungin">Polsek Cabang Bungin</option>
+                            <option value="Polsek Muara Gembong">Polsek Muara Gembong</option>
+                            <option value="Polsek Bojongmangu">Polsek Bojongmangu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tglPelaksanaan" class="block text-sm font-medium text-neutral-300 mb-1">Tanggal Pelaksanaan <span class="text-xs text-orange-400 font-normal">(Nama file)</span></label>
+                        <input type="date" id="tglPelaksanaan" value="2026-12-13" required
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                    </div>
+                    <div>
+                        <label for="pejabatPelaksana" class="block text-sm font-medium text-neutral-300 mb-1">Pejabat Pelaksana</label>
+                        <select id="pejabatPelaksana"
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            <option value="Kabid Labfor / Inafis / Dokpol" selected>Kabid Labfor / Inafis / Dokpol</option>
+                            <option value="Kabid Labfor">Kabid Labfor</option>
+                            <option value="Inafis">Inafis</option>
+                            <option value="Dokpol">Dokpol</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="namaPelaporHeader" class="block text-sm font-medium text-neutral-300 mb-1">Nama dan Pangkat Pelapor</label>
+                        <select id="namaPelaporHeader"
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            <option value="Aiptu Kiswantoro" data-nama="KISWANTORO" data-pangkat="AIPTU NRP 84030491" selected>1. Aiptu Kiswantoro (NRP 84030491)</option>
+                            <option value="Aiptu Agus Setiawan" data-nama="AGUS SETIAWAN" data-pangkat="AIPTU NRP 82010123">2. Aiptu Agus Setiawan</option>
+                            <option value="Aipda Budi Santoso" data-nama="BUDI SANTOSO" data-pangkat="AIPDA NRP 85050234">3. Aipda Budi Santoso</option>
+                            <option value="Bripka Eka Agung" data-nama="EKA AGUNG" data-pangkat="BRIPKA NRP 87060345">4. Bripka Eka Agung</option>
+                            <option value="Bripka Hendra Wijaya" data-nama="HENDRA WIJAYA" data-pangkat="BRIPKA NRP 88070456">5. Bripka Hendra Wijaya</option>
+                            <option value="Brigadir Dedi Kurniawan" data-nama="DEDI KURNIAWAN" data-pangkat="BRIGADIR NRP 90080567">6. Brigadir Dedi Kurniawan</option>
+                            <option value="Briptu Rizky Pratama" data-nama="RIZKY PRATAMA" data-pangkat="BRIPTU NRP 94090678">7. Briptu Rizky Pratama</option>
+                            <option value="Bripda Fajar Nugroho" data-nama="FAJAR NUGROHO" data-pangkat="BRIPDA NRP 99100789">8. Bripda Fajar Nugroho</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Isi Laporan -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">2. Isi Laporan</h2>
+                </div>
+                <div class="p-6 space-y-6">
+
+                    <!-- Bagian A -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold text-orange-400 bg-orange-500/10 px-3 py-2 rounded-lg border border-orange-500/20">
+                            a. Penerapan standar olah TKP dan penjagaan integritas barang bukti
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="nomorLP" class="block text-sm font-medium text-neutral-300 mb-1">Nomor LP / Judul Peristiwa</label>
+                                <input type="text" id="nomorLP" value="PENEMUAN MAYAT DIDUGA KARENA SAKIT DI WILAYAH DESA HEGARMUKTI"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label for="tglOlahTKP" class="block text-sm font-medium text-neutral-300 mb-1">Tanggal Olah TKP</label>
+                                <input type="date" id="tglOlahTKP" value="2026-12-13"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label for="koordinat" class="block text-sm font-medium text-neutral-300 mb-1">Koordinat <span class="text-xs text-neutral-500 font-normal">(Format DMS)</span></label>
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" id="koordinat" value='6°20&apos;32.1"S 107°11&apos;00.9"E'
+                                        class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                    <button type="button" id="gpsBtn" title="Ambil Lokasi Saat Ini (GPS)"
+                                        class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                        <i data-lucide="crosshair" class="w-4 h-4"></i>
+                                        <span>Lokasi Saya</span>
+                                    </button>
+                                    <button type="button" id="pickMapBtn" title="Pilih Titik di Peta"
+                                        class="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-orange-500/40 text-orange-400 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                                        <i data-lucide="map" class="w-4 h-4"></i>
+                                        <span>Pilih Peta</span>
+                                    </button>
+                                    <button type="button" id="openMapBtn" title="Buka di Google Maps"
+                                        class="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 text-xs font-semibold transition flex items-center gap-1.5">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        <span class="hidden sm:inline">G-Maps</span>
+                                    </button>
+                                    <button type="button" id="convertCoordBtn" title="Konversi Desimal ke DMS"
+                                        class="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-orange-400 text-xs font-semibold transition flex items-center gap-1">
+                                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                        <span class="hidden sm:inline">DMS</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="sm:col-span-2 space-y-2">
+                                <label for="lokasiSelect" class="block text-sm font-medium text-neutral-300">Pilih Lokasi / Kecamatan <span class="text-xs text-neutral-500 font-normal">(Otomatis mengisi koordinat &amp; peta)</span></label>
+                                <select id="lokasiSelect"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                    <option value="custom" selected>Kp.Tegal Tipar Rt.001/003 Ds. Hegarmukti Kec. Cikarang Pusat, Kab. Bekasi.</option>
+                                    <option value="Kec. Babelan, Kab. Bekasi." data-lat="-6.1856" data-lng="107.0392">Kec. Babelan, Kab. Bekasi</option>
+                                    <option value="Kec. Bojongmangu, Kab. Bekasi." data-lat="-6.4472" data-lng="107.1850">Kec. Bojongmangu, Kab. Bekasi</option>
+                                    <option value="Kec. Cabangbungin, Kab. Bekasi." data-lat="-6.0583" data-lng="107.1631">Kec. Cabangbungin, Kab. Bekasi</option>
+                                    <option value="Kec. Cibarusah, Kab. Bekasi." data-lat="-6.4414" data-lng="107.0819">Kec. Cibarusah, Kab. Bekasi</option>
+                                    <option value="Kec. Cibitung, Kab. Bekasi." data-lat="-6.2597" data-lng="107.0906">Kec. Cibitung, Kab. Bekasi</option>
+                                    <option value="Kec. Cikarang Barat, Kab. Bekasi." data-lat="-6.2844" data-lng="107.1056">Kec. Cikarang Barat, Kab. Bekasi</option>
+                                    <option value="Kec. Cikarang Pusat, Kab. Bekasi." data-lat="-6.3578" data-lng="107.1753">Kec. Cikarang Pusat, Kab. Bekasi</option>
+                                    <option value="Kec. Cikarang Selatan, Kab. Bekasi." data-lat="-6.3328" data-lng="107.1369">Kec. Cikarang Selatan, Kab. Bekasi</option>
+                                    <option value="Kec. Cikarang Timur, Kab. Bekasi." data-lat="-6.2892" data-lng="107.2072">Kec. Cikarang Timur, Kab. Bekasi</option>
+                                    <option value="Kec. Cikarang Utara, Kab. Bekasi." data-lat="-6.2636" data-lng="107.1528">Kec. Cikarang Utara, Kab. Bekasi</option>
+                                    <option value="Kec. Karangbahagia, Kab. Bekasi." data-lat="-6.2153" data-lng="107.1667">Kec. Karangbahagia, Kab. Bekasi</option>
+                                    <option value="Kec. Kedungwaringin, Kab. Bekasi." data-lat="-6.2661" data-lng="107.2606">Kec. Kedungwaringin, Kab. Bekasi</option>
+                                    <option value="Kec. Muaragembong, Kab. Bekasi." data-lat="-5.9506" data-lng="107.0539">Kec. Muaragembong, Kab. Bekasi</option>
+                                    <option value="Kec. Pebayuran, Kab. Bekasi." data-lat="-6.1856" data-lng="107.2747">Kec. Pebayuran, Kab. Bekasi</option>
+                                    <option value="Kec. Serang Baru, Kab. Bekasi." data-lat="-6.3822" data-lng="107.1047">Kec. Serang Baru, Kab. Bekasi</option>
+                                    <option value="Kec. Setu, Kab. Bekasi." data-lat="-6.3489" data-lng="107.0397">Kec. Setu, Kab. Bekasi</option>
+                                    <option value="Kec. Sukakarya, Kab. Bekasi." data-lat="-6.1350" data-lng="107.1856">Kec. Sukakarya, Kab. Bekasi</option>
+                                    <option value="Kec. Sukatani, Kab. Bekasi." data-lat="-6.1783" data-lng="107.1850">Kec. Sukatani, Kab. Bekasi</option>
+                                    <option value="Kec. Sukawangi, Kab. Bekasi." data-lat="-6.1342" data-lng="107.1061">Kec. Sukawangi, Kab. Bekasi</option>
+                                    <option value="Kec. Tambelang, Kab. Bekasi." data-lat="-6.1664" data-lng="107.1258">Kec. Tambelang, Kab. Bekasi</option>
+                                    <option value="Kec. Tambun Selatan, Kab. Bekasi." data-lat="-6.2614" data-lng="107.0519">Kec. Tambun Selatan, Kab. Bekasi</option>
+                                    <option value="Kec. Tambun Utara, Kab. Bekasi." data-lat="-6.2122" data-lng="107.0589">Kec. Tambun Utara, Kab. Bekasi</option>
+                                    <option value="Kec. Tarumajaya, Kab. Bekasi." data-lat="-6.1422" data-lng="106.9936">Kec. Tarumajaya, Kab. Bekasi</option>
+                                </select>
+                                <label for="namaTempat" class="block text-xs font-medium text-neutral-400 pt-1">Detail Alamat / Nama Tempat (desa/kelurahan, RT/RW)</label>
+                                <input type="text" id="namaTempat" value="Kp.Tegal Tipar Rt.001/003 Ds. Hegarmukti Kec. Cikarang Pusat, Kab. Bekasi."
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            </div>
+                            <div class="sm:col-span-2 space-y-2">
+                                <label class="block text-sm font-medium text-neutral-300">Foto / Sketsa TKP <span class="text-xs text-neutral-500 font-normal">(Upload foto &amp;/atau isi tautan Drive)</span></label>
+                                <input type="text" id="fotoLink" placeholder="Tautan Google Drive foto/sketsa TKP (opsional)"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                <div class="flex items-center space-x-3 pt-1">
+                                    <label for="fotoFile" class="cursor-pointer inline-flex items-center px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-sm font-medium border border-neutral-700 transition">
+                                        <i data-lucide="image-plus" class="w-4 h-4 mr-2 text-orange-400"></i>
+                                        Pilih Foto TKP
+                                    </label>
+                                    <input type="file" id="fotoFile" accept="image/png, image/jpeg, image/jpg" class="hidden">
+                                    <span id="fotoFileName" class="text-xs text-neutral-400">Belum ada file dipilih</span>
+                                    <button type="button" id="clearFotoBtn" class="hidden text-xs text-orange-400 hover:underline">Hapus</button>
+                                </div>
+                                <div id="fotoPreviewContainer" class="hidden mt-2">
+                                    <img id="fotoPreview" src="" alt="Preview Foto TKP" class="max-h-56 rounded-xl border border-neutral-700 shadow-sm object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian B -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold text-orange-400 bg-orange-500/10 px-3 py-2 rounded-lg border border-orange-500/20">
+                            b. Permintaan dukungan Inafis, Labfor dan Dokpol untuk identifikasi korban/pembuktian yang relevan
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="dukungan" class="block text-sm font-medium text-neutral-300 mb-1">Dukungan</label>
+                                <select id="dukungan"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                    <option value="Inafis" selected>Inafis</option>
+                                    <option value="Labfor">Labfor</option>
+                                    <option value="Dokpol">Dokpol</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dukunganLainnya" class="block text-sm font-medium text-neutral-300 mb-1">Sebutkan bila Lainnya</label>
+                                <input type="text" id="dukunganLainnya" placeholder="[ketik bila memilih Lainnya]"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 disabled:bg-neutral-900 disabled:text-neutral-600">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label for="nomorPermintaan" class="block text-sm font-medium text-neutral-300 mb-1">Nomor Permintaan</label>
+                                <input type="text" id="nomorPermintaan" value="Nihil"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian C -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold text-orange-400 bg-orange-500/10 px-3 py-2 rounded-lg border border-orange-500/20">
+                            c. Apa hasil olah TKP atau identifikasi, dan bagaimana tindak lanjutnya?
+                        </h3>
+                        <div class="grid grid-cols-1 gap-4">
+                            <div class="sm:w-1/2">
+                                <label for="statusPerkara" class="block text-sm font-medium text-neutral-300 mb-1">Status Perkara</label>
+                                <select id="statusPerkara"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                    <option value="Penyelidikan">Penyelidikan</option>
+                                    <option value="Penyidikan">Penyidikan</option>
+                                    <option value="Selesai" selected>Selesai</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="uraianHasil" class="block text-sm font-medium text-neutral-300 mb-1">Uraian Hasil &amp; Tindak Lanjut</label>
+                                <textarea id="uraianHasil" rows="5"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">Pada hari Minggu, tanggal 13 Desember 26 sekira kurang lebih jam 18.00 Wib, saksi sdr SUEDIONO pulang dari tempat kerja dan sesampai nya di TKP saksi melihat posisi korban tertidur didalam kamar rumah kontrakan tersebut dan waktunya sudah masuk magrib kemudian saksi mencoba membangunkan korban tetapi tidak ada respon (badan ikut bergerak semua). Kemudian saksi mencoba mengecek napas, denyut nadi dan jantung tetapi tidak ada respon, mengetahui bahwa korban sudah dalam keadaan meninggal dunia, sehingga pada pukul 18.21 WIB, Bhabinkamtibmas desa Hegarmukti Bripka Eka Agung mendapatkan laporan/informasi dari RT/RW setempat adanya penemuan mayat didalam rumah kontrakan diduga karena sakit. Setelah menerima laporan tersebut, Bhabinkamtibmas beserta piket fungsi dipimpin Padal datang ke TKP, selanjutnya dilaporkan ke Polsek Cikarang Pusat guna penyelidikan lebih lanjut, berdasarkan hasil pemeriksaan awal oleh Unit Identifikasi Polres Metro Bekasi, tidak ditemukan tanda-tanda kekerasan pada tubuh korban.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian D -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold text-orange-400 bg-orange-500/10 px-3 py-2 rounded-lg border border-orange-500/20">
+                            d. Kegiatan lain atau inovasi satuan wilayah (opsional)
+                        </h3>
+                        <div>
+                            <label for="kegiatanLain" class="block text-sm font-medium text-neutral-300 mb-1">Uraikan kegiatan di luar pilihan yang tersedia, bila ada</label>
+                            <textarea id="kegiatanLain" rows="2"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">Nihil</textarea>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Section 3: Penutup Laporan -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="check-square" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">3. Penutup Laporan</h2>
+                </div>
+                <div class="p-6 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="statusKegiatan" class="block text-sm font-medium text-neutral-300 mb-1">Status Kegiatan</label>
+                            <select id="statusKegiatan"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                                <option value="Belum">Belum</option>
+                                <option value="Proses">Proses</option>
+                                <option value="Selesai" selected>Selesai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="buktiDukung" class="block text-sm font-medium text-neutral-300 mb-1">Bukti Dukung <span class="text-xs text-neutral-500 font-normal">(tautan folder Google Drive)</span></label>
+                            <input type="text" id="buktiDukung" placeholder="[tautan folder]"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="kendala" class="block text-sm font-medium text-neutral-300 mb-1">Kendala dan Tindak Lanjut</label>
+                            <textarea id="kendala" rows="2" placeholder="[ketik di sini]"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Tanda Tangan -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-neutral-800">
+                        <div class="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wider text-orange-400">Pelapor</div>
+                            <div>
+                                <label for="pelaporNama" class="block text-xs text-neutral-400 mb-1">Nama</label>
+                                <input type="text" id="pelaporNama" value="KISWANTORO"
+                                    class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                            <div>
+                                <label for="pelaporPangkat" class="block text-xs text-neutral-400 mb-1">Pangkat &amp; NRP</label>
+                                <input type="text" id="pelaporPangkat" value="AIPTU NRP 84030491"
+                                    class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+
+                        <div class="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-3">
+                            <div class="text-xs font-bold uppercase tracking-wider text-orange-400">Mengetahui, Pejabat Pelaksana</div>
+                            <div>
+                                <label for="mengetahuiNama" class="block text-xs text-neutral-400 mb-1">Nama</label>
+                                <input type="text" id="mengetahuiNama" value="GUNAWAN PANGARIBUAN"
+                                    class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                            <div>
+                                <label for="mengetahuiPangkat" class="block text-xs text-neutral-400 mb-1">Pangkat &amp; NRP</label>
+                                <input type="text" id="mengetahuiPangkat" value="AKP NRP 72020697"
+                                    class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-end gap-2.5 pb-10">
+                <button type="button" id="resetBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-200 font-semibold text-xs sm:text-sm hover:bg-neutral-800 transition flex items-center justify-center">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4 mr-1.5"></i>
+                    Kosongkan
+                </button>
+                <button type="button" id="previewBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-orange-500/40 bg-neutral-900 text-orange-400 font-semibold text-xs sm:text-sm hover:bg-neutral-800 transition flex items-center justify-center">
+                    <i data-lucide="eye" class="w-4 h-4 mr-1.5"></i>
+                    Lihat Hasil
+                </button>
+                <!-- Tombol Google Kalender & Google Drive disembunyikan (sinkronisasi otomatis saat simpan) -->
+                <button type="button" id="gcalBtn" class="hidden">Google Kalender</button>
+                <button type="button" id="gdriveBtn" class="hidden">Google Drive</button>
+                <button type="button" id="waBtn"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm transition flex items-center justify-center">
+                    <i data-lucide="message-circle" class="w-4 h-4 mr-1.5"></i>
+                    Kirim WA Grup
+                </button>
+                <button type="submit" id="exportBtn"
+                    class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-xs sm:text-sm shadow-md hover:shadow-orange-500/20 transition flex items-center justify-center">
+                    <i data-lucide="download" class="w-4 h-4 mr-1.5"></i>
+                    Simpan ke .DOCX
+                </button>
+            </div>
+        </form>
+        </div>
+
+        <!-- Tab 2: Pengaturan Jawaban -->
+        <div id="tabSettingsContent" class="hidden space-y-6 pb-10">
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">Pengaturan Jawaban Default &amp; Sinkronisasi</h2>
+                </div>
+                <div class="p-6 space-y-5">
+                    <p class="text-xs text-neutral-400">
+                        Atur nilai default yang akan otomatis mengisi formulir dan dokumen <span class="text-orange-400 font-mono">.docx</span>. Pengaturan disimpan otomatis ke browser Anda.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="setPolda" class="block text-sm font-medium text-neutral-300 mb-1">Polda Default</label>
+                            <input type="text" id="setPolda" value="Metro Jaya"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label for="setPolres" class="block text-sm font-medium text-neutral-300 mb-1">Polres Default</label>
+                            <input type="text" id="setPolres" value="Polres Metro Bekasi"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label for="setMengetahuiNama" class="block text-sm font-medium text-neutral-300 mb-1">Nama Pejabat Mengetahui</label>
+                            <input type="text" id="setMengetahuiNama" value="GUNAWAN PANGARIBUAN"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label for="setMengetahuiPangkat" class="block text-sm font-medium text-neutral-300 mb-1">Pangkat &amp; NRP Mengetahui</label>
+                            <input type="text" id="setMengetahuiPangkat" value="AKP NRP 72020697"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+                        <div>
+                            <label for="setStatusPerkara" class="block text-sm font-medium text-neutral-300 mb-1">Status Perkara Default</label>
+                            <select id="setStatusPerkara"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="Penyelidikan">Penyelidikan</option>
+                                <option value="Penyidikan">Penyidikan</option>
+                                <option value="Selesai" selected>Selesai</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="setStatusKegiatan" class="block text-sm font-medium text-neutral-300 mb-1">Status Kegiatan Default</label>
+                            <select id="setStatusKegiatan"
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="Belum">Belum</option>
+                                <option value="Proses">Proses</option>
+                                <option value="Selesai" selected>Selesai</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="setBuktiDukung" class="block text-sm font-medium text-neutral-300 mb-1">Tautan Folder Bukti Dukung / Google Drive Default</label>
+                            <input type="text" id="setBuktiDukung" placeholder="https://drive.google.com/..."
+                                class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+
+                        <!-- Opsi Sinkronisasi Otomatis -->
+                        <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <label class="flex items-center justify-between gap-3 bg-neutral-950 border border-neutral-800 rounded-xl p-3.5 cursor-pointer">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">Auto-Sync Google Kalender</div>
+                                    <div class="text-[11px] text-neutral-400">Buka jadwal otomatis saat simpan .DOCX</div>
+                                </div>
+                                <input type="checkbox" id="setAutoGcal" checked class="w-4 h-4 accent-orange-500 rounded">
+                            </label>
+                            <label class="flex items-center justify-between gap-3 bg-neutral-950 border border-neutral-800 rounded-xl p-3.5 cursor-pointer">
+                                <div>
+                                    <div class="text-xs font-semibold text-white">Auto-Sync Google Drive</div>
+                                    <div class="text-[11px] text-neutral-400">Buka folder Drive otomatis saat simpan .DOCX</div>
+                                </div>
+                                <input type="checkbox" id="setAutoGdrive" checked class="w-4 h-4 accent-orange-500 rounded">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-neutral-800">
+                        <button type="button" id="resetSettingsBtn"
+                            class="px-5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 hover:bg-neutral-800 text-sm font-semibold transition">
+                            Reset Default
+                        </button>
+                        <button type="button" id="saveSettingsBtn"
+                            class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan &amp; Terapkan</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pengaturan Daftar Anggota Pelapor -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="users" class="w-5 h-5 text-orange-500"></i>
+                        <h2 class="text-base font-bold text-white">Pengaturan Daftar Anggota (Pelapor)</h2>
+                    </div>
+                    <button type="button" id="addAnggotaBtn"
+                        class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>Tambah Anggota</span>
+                    </button>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-xs text-neutral-400">
+                        Kelola daftar anggota yang muncul pada dropdown <span class="text-orange-400 font-medium">Nama dan Pangkat Pelapor</span> di formulir.
+                    </p>
+                    <div id="anggotaListContainer" class="space-y-3"></div>
+                    <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4 border-t border-neutral-800">
+                        <button type="button" id="resetAnggotaBtn"
+                            class="px-5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 hover:bg-neutral-800 text-sm font-semibold transition">
+                            Reset Daftar Anggota
+                        </button>
+                        <button type="button" id="saveAnggotaBtn"
+                            class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan Daftar Anggota</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pengaturan Daftar Polsek -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center justify-between gap-2">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="building-2" class="w-5 h-5 text-orange-500"></i>
+                        <h2 class="text-base font-bold text-white">Pengaturan Daftar Polsek</h2>
+                    </div>
+                </div>
+                <div class="p-6 space-y-4">
+                    <p class="text-xs text-neutral-400">
+                        Atur daftar Polsek yang tampil di dropdown formulir (satu nama Polsek per baris).
+                    </p>
+                    <textarea id="polsekListEditor" rows="8"
+                        class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+                    <div class="flex flex-col sm:flex-row justify-end gap-3 pt-3 border-t border-neutral-800">
+                        <button type="button" id="resetPolsekBtn"
+                            class="px-5 py-2.5 rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 hover:bg-neutral-800 text-sm font-semibold transition">
+                            Reset Polsek
+                        </button>
+                        <button type="button" id="savePolsekBtn"
+                            class="px-5 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Simpan Daftar Polsek</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-neutral-800 bg-neutral-950 py-5 px-4 text-center text-xs text-neutral-500">
+        <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>&copy; 2026 Quick Wins 8 • Scientific Crime Investigation</span>
+            <span class="text-neutral-600">Polres Metro Bekasi — Format Export <span class="text-orange-400/80 font-mono">.DOCX</span></span>
+        </div>
+    </footer>
+
+    <!-- Modal Pilih Lokasi dari Peta -->
+    <div id="mapModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-neutral-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-orange-500"></i>
+                    <h3 class="text-sm font-bold text-white">Pilih Titik Lokasi TKP di Peta</h3>
+                </div>
+                <button type="button" id="closeMapModal" class="text-neutral-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-3">
+                <div id="leafletMap" class="w-full h-72 rounded-xl overflow-hidden border border-neutral-800 z-10"></div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                    <div class="text-xs text-neutral-300">
+                        Koordinat terpilih: <span id="selectedMapCoord" class="font-mono text-orange-400 font-semibold">-</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="cancelMapBtn" class="px-4 py-2 rounded-xl border border-neutral-700 bg-neutral-800 text-neutral-200 text-xs font-semibold hover:bg-neutral-700">
+                            Batal
+                        </button>
+                        <button type="button" id="applyMapCoordBtn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold">
+                            Gunakan Koordinat Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Lihat Hasil Laporan -->
+    <div id="previewModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-neutral-900 border border-neutral-800 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-5 py-3.5 border-b border-neutral-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="eye" class="w-5 h-5 text-orange-500"></i>
+                    <h3 class="text-sm font-bold text-white">Pratinjau Hasil Laporan QW8.4</h3>
+                </div>
+                <button type="button" id="closePreviewModal" class="text-neutral-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="previewContent" class="p-5 overflow-y-auto space-y-3 text-xs sm:text-sm text-neutral-200 font-mono whitespace-pre-wrap bg-neutral-950"></div>
+            <div class="px-5 py-3 border-t border-neutral-800 flex justify-end gap-2">
+                <button type="button" id="copyPreviewBtn" class="px-4 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-orange-400 text-xs font-semibold">Salin Teks</button>
+                <button type="button" id="closePreviewBtn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // State for uploaded image
+        let uploadedImageBuffer = null;
+        let uploadedImageType = 'jpg';
+
+        // DOM Elements
+        const tglPelaksanaanInput = document.getElementById('tglPelaksanaan');
+        const filenamePreview = document.getElementById('filename-preview');
+        const dukunganSelect = document.getElementById('dukungan');
+        const dukunganLainnyaInput = document.getElementById('dukunganLainnya');
+        const fotoFileInput = document.getElementById('fotoFile');
+        const fotoFileName = document.getElementById('fotoFileName');
+        const fotoPreviewContainer = document.getElementById('fotoPreviewContainer');
+        const fotoPreview = document.getElementById('fotoPreview');
+        const clearFotoBtn = document.getElementById('clearFotoBtn');
+        const qwForm = document.getElementById('qwForm');
+        const resetBtn = document.getElementById('resetBtn');
+        const namaPelaporHeader = document.getElementById('namaPelaporHeader');
+        const pelaporNama = document.getElementById('pelaporNama');
+        const pelaporPangkat = document.getElementById('pelaporPangkat');
+        const lokasiSelect = document.getElementById('lokasiSelect');
+        const namaTempat = document.getElementById('namaTempat');
+        const koordinatInput = document.getElementById('koordinat');
+        const openMapBtn = document.getElementById('openMapBtn');
+        const convertCoordBtn = document.getElementById('convertCoordBtn');
+        const gpsBtn = document.getElementById('gpsBtn');
+        const pickMapBtn = document.getElementById('pickMapBtn');
+        const mapModal = document.getElementById('mapModal');
+        const closeMapModal = document.getElementById('closeMapModal');
+        const cancelMapBtn = document.getElementById('cancelMapBtn');
+        const applyMapCoordBtn = document.getElementById('applyMapCoordBtn');
+        const selectedMapCoord = document.getElementById('selectedMapCoord');
+
+        // Helper showToast (jika belum ada di scope ini)
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = message;
+            if (toastIcon) {
+                toastIcon.className = isError ? 'w-5 h-5 text-red-400' : 'w-5 h-5 text-orange-400';
+            }
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // Ambil Lokasi Saat Ini (GPS) otomatis
+        gpsBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) {
+                showToast('Browser tidak mendukung fitur GPS/Geolocation.', true);
+                return;
+            }
+            showToast('Mengambil lokasi saat ini...');
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    koordinatInput.value = `${toDMS(lat, true)} ${toDMS(lng, false)}`;
+                    showToast('Koordinat GPS saat ini berhasil diisi!');
+                },
+                (err) => {
+                    showToast('Gagal mengambil lokasi: pastikan izin GPS aktif.', true);
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
+        });
+
+        // Fitur Pilih Titik dari Peta Interaktif (Leaflet)
+        let leafletMap = null;
+        let mapMarker = null;
+        let tempLat = -6.34225;
+        let tempLng = 107.18358;
+
+        function openMapPicker() {
+            mapModal.classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => {
+                if (!leafletMap) {
+                    leafletMap = L.map('leafletMap').setView([tempLat, tempLng], 12);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(leafletMap);
+                    mapMarker = L.marker([tempLat, tempLng], { draggable: true }).addTo(leafletMap);
+                    selectedMapCoord.textContent = `${toDMS(tempLat, true)} ${toDMS(tempLng, false)}`;
+
+                    leafletMap.on('click', (e) => {
+                        tempLat = e.latlng.lat;
+                        tempLng = e.latlng.lng;
+                        mapMarker.setLatLng([tempLat, tempLng]);
+                        selectedMapCoord.textContent = `${toDMS(tempLat, true)} ${toDMS(tempLng, false)}`;
+                    });
+
+                    mapMarker.on('dragend', (e) => {
+                        const pos = e.target.getLatLng();
+                        tempLat = pos.lat;
+                        tempLng = pos.lng;
+                        selectedMapCoord.textContent = `${toDMS(tempLat, true)} ${toDMS(tempLng, false)}`;
+                    });
+                } else {
+                    leafletMap.invalidateSize();
+                }
+            }, 150);
+        }
+
+        pickMapBtn.addEventListener('click', openMapPicker);
+        closeMapModal.addEventListener('click', () => mapModal.classList.add('hidden'));
+        cancelMapBtn.addEventListener('click', () => mapModal.classList.add('hidden'));
+        applyMapCoordBtn.addEventListener('click', () => {
+            koordinatInput.value = `${toDMS(tempLat, true)} ${toDMS(tempLng, false)}`;
+            mapModal.classList.add('hidden');
+            showToast('Koordinat dari peta berhasil diterapkan!');
+        });
+
+        // Sinkronisasi dropdown Pelapor ke bagian tanda tangan
+        namaPelaporHeader.addEventListener('change', function () {
+            const selected = this.options[this.selectedIndex];
+            if (selected.dataset.nama) pelaporNama.value = selected.dataset.nama;
+            if (selected.dataset.pangkat) pelaporPangkat.value = selected.dataset.pangkat;
+        });
+
+        // Helper: Konversi desimal ke format DMS (contoh: 6°20'32.1"S 107°11'00.9"E)
+        function toDMS(coord, isLat) {
+            const absolute = Math.abs(coord);
+            const degrees = Math.floor(absolute);
+            const minutesNotTruncated = (absolute - degrees) * 60;
+            const minutes = Math.floor(minutesNotTruncated);
+            const seconds = ((minutesNotTruncated - minutes) * 60).toFixed(1);
+            const dir = isLat ? (coord >= 0 ? 'N' : 'S') : (coord >= 0 ? 'E' : 'W');
+            return `${degrees}°${String(minutes).padStart(2, '0')}'${String(seconds).padStart(4, '0')}"${dir}`;
+        }
+
+        // Otomatis isi Nama Tempat & Koordinat DMS saat memilih Kecamatan di Kabupaten Bekasi
+        lokasiSelect.addEventListener('change', function () {
+            const opt = this.options[this.selectedIndex];
+            if (opt.value !== 'custom') {
+                namaTempat.value = opt.value;
+                const lat = parseFloat(opt.dataset.lat);
+                const lng = parseFloat(opt.dataset.lng);
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    koordinatInput.value = `${toDMS(lat, true)} ${toDMS(lng, false)}`;
+                    showToast('Lokasi & koordinat otomatis diperbarui.');
+                }
+            }
+        });
+
+        // Tombol buka Google Maps sesuai koordinat / nama tempat
+        openMapBtn.addEventListener('click', function () {
+            const query = encodeURIComponent(koordinatInput.value.trim() || namaTempat.value.trim() || 'Kabupaten Bekasi');
+            window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+        });
+
+        // Tombol konversi koordinat desimal (contoh: -6.34225, 107.18358) ke DMS
+        convertCoordBtn.addEventListener('click', function () {
+            const val = koordinatInput.value.trim();
+            const match = val.match(/^(-?\d+(\.\d+)?)\s*,\s*(-?\d+(\.\d+)?)$/);
+            if (match) {
+                const lat = parseFloat(match[1]);
+                const lng = parseFloat(match[3]);
+                koordinatInput.value = `${toDMS(lat, true)} ${toDMS(lng, false)}`;
+                showToast('Koordinat berhasil dikonversi ke format DMS!');
+            } else {
+                showToast('Masukkan format desimal dulu, contoh: -6.34225, 107.18358', true);
+            }
+        });
+
+        // === Navigasi Tab (Formulir & Pengaturan) ===
+        const tabFormBtn = document.getElementById('tabFormBtn');
+        const tabSettingsBtn = document.getElementById('tabSettingsBtn');
+        const tabFormContent = document.getElementById('tabFormContent');
+        const tabSettingsContent = document.getElementById('tabSettingsContent');
+
+        function switchTab(tab) {
+            if (!tabFormContent || !tabSettingsContent || !tabFormBtn || !tabSettingsBtn) return;
+            if (tab === 'form') {
+                tabFormContent.classList.remove('hidden');
+                tabSettingsContent.classList.add('hidden');
+                tabFormBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-600 text-white transition flex items-center gap-1.5';
+                tabSettingsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-400 hover:text-white transition flex items-center gap-1.5';
+            } else {
+                tabFormContent.classList.add('hidden');
+                tabSettingsContent.classList.remove('hidden');
+                tabSettingsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-orange-600 text-white transition flex items-center gap-1.5';
+                tabFormBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-neutral-400 hover:text-white transition flex items-center gap-1.5';
+            }
+            if (window.lucide && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        if (tabFormBtn) tabFormBtn.addEventListener('click', (e) => { e.preventDefault(); switchTab('form'); });
+        if (tabSettingsBtn) tabSettingsBtn.addEventListener('click', (e) => { e.preventDefault(); switchTab('settings'); });
+        const setPolda = document.getElementById('setPolda');
+        const setPolres = document.getElementById('setPolres');
+        const setMengetahuiNama = document.getElementById('setMengetahuiNama');
+        const setMengetahuiPangkat = document.getElementById('setMengetahuiPangkat');
+        const setStatusPerkara = document.getElementById('setStatusPerkara');
+        const setStatusKegiatan = document.getElementById('setStatusKegiatan');
+        const setBuktiDukung = document.getElementById('setBuktiDukung');
+        const setAutoGcal = document.getElementById('setAutoGcal');
+        const setAutoGdrive = document.getElementById('setAutoGdrive');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const resetSettingsBtn = document.getElementById('resetSettingsBtn');
+
+        function getCurrentSyncConfig() {
+            return {
+                autoGcal: setAutoGcal ? setAutoGcal.checked : true,
+                autoGdrive: setAutoGdrive ? setAutoGdrive.checked : true
+            };
+        }
+
+        function applySettingsToForm(s) {
+            const poldaEl = document.getElementById('polda');
+            const polresEl = document.getElementById('polres');
+            const mNamaEl = document.getElementById('mengetahuiNama');
+            const mPangkatEl = document.getElementById('mengetahuiPangkat');
+            const sPerkaraEl = document.getElementById('statusPerkara');
+            const sKegiatanEl = document.getElementById('statusKegiatan');
+            const bDukungEl = document.getElementById('buktiDukung');
+
+            if (poldaEl) poldaEl.value = s.polda;
+            if (polresEl) polresEl.value = s.polres;
+            if (mNamaEl) mNamaEl.value = s.mengetahuiNama;
+            if (mPangkatEl) mPangkatEl.value = s.mengetahuiPangkat;
+            if (sPerkaraEl) sPerkaraEl.value = s.statusPerkara;
+            if (sKegiatanEl) sKegiatanEl.value = s.statusKegiatan;
+            if (bDukungEl && s.buktiDukung) bDukungEl.value = s.buktiDukung;
+            if (setAutoGcal && typeof s.autoGcal === 'boolean') setAutoGcal.checked = s.autoGcal;
+            if (setAutoGdrive && typeof s.autoGdrive === 'boolean') setAutoGdrive.checked = s.autoGdrive;
+        }
+
+        function loadSettings() {
+            try {
+                const raw = localStorage.getItem(SETTINGS_KEY);
+                if (!raw) return;
+                const s = JSON.parse(raw);
+                setPolda.value = s.polda || 'Metro Jaya';
+                setPolres.value = s.polres || 'Polres Metro Bekasi';
+                setMengetahuiNama.value = s.mengetahuiNama || 'GUNAWAN PANGARIBUAN';
+                setMengetahuiPangkat.value = s.mengetahuiPangkat || 'AKP NRP 72020697';
+                setStatusPerkara.value = s.statusPerkara || 'Selesai';
+                setStatusKegiatan.value = s.statusKegiatan || 'Selesai';
+                setBuktiDukung.value = s.buktiDukung || '';
+                if (setAutoGcal) setAutoGcal.checked = s.autoGcal !== false;
+                if (setAutoGdrive) setAutoGdrive.checked = s.autoGdrive !== false;
+                applySettingsToForm(s);
+            } catch (e) {
+                console.error('Gagal memuat pengaturan:', e);
+            }
+        }
+
+        function persistCurrentSettings(goToForm = true) {
+            const s = {
+                polda: setPolda.value.trim() || 'Metro Jaya',
+                polres: setPolres.value.trim() || 'Polres Metro Bekasi',
+                mengetahuiNama: setMengetahuiNama.value.trim(),
+                mengetahuiPangkat: setMengetahuiPangkat.value.trim(),
+                statusPerkara: setStatusPerkara.value,
+                statusKegiatan: setStatusKegiatan.value,
+                buktiDukung: setBuktiDukung.value.trim(),
+                autoGcal: setAutoGcal ? setAutoGcal.checked : true,
+                autoGdrive: setAutoGdrive ? setAutoGdrive.checked : true
+            };
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+            applySettingsToForm(s);
+            return s;
+        }
+
+        saveSettingsBtn.addEventListener('click', () => {
+            persistCurrentSettings(true);
+            showToast('Pengaturan jawaban & sinkronisasi berhasil disimpan!');
+            switchTab('form');
+        });
+
+        // Simpan otomatis setiap ada perubahan pada pengaturan default
+        [setPolda, setPolres, setMengetahuiNama, setMengetahuiPangkat, setStatusPerkara, setStatusKegiatan, setBuktiDukung, setAutoGcal, setAutoGdrive].forEach(el => {
+            if (el) {
+                el.addEventListener('change', () => {
+                    persistCurrentSettings(false);
+                });
+            }
+        });
+
+        resetSettingsBtn.addEventListener('click', () => {
+            localStorage.removeItem(SETTINGS_KEY);
+            const defaults = {
+                polda: 'Metro Jaya',
+                polres: 'Polres Metro Bekasi',
+                mengetahuiNama: 'GUNAWAN PANGARIBUAN',
+                mengetahuiPangkat: 'AKP NRP 72020697',
+                statusPerkara: 'Selesai',
+                statusKegiatan: 'Selesai',
+                buktiDukung: '',
+                autoGcal: true,
+                autoGdrive: true
+            };
+            setPolda.value = defaults.polda;
+            setPolres.value = defaults.polres;
+            setMengetahuiNama.value = defaults.mengetahuiNama;
+            setMengetahuiPangkat.value = defaults.mengetahuiPangkat;
+            setStatusPerkara.value = defaults.statusPerkara;
+            setStatusKegiatan.value = defaults.statusKegiatan;
+            setBuktiDukung.value = defaults.buktiDukung;
+            if (setAutoGcal) setAutoGcal.checked = true;
+            if (setAutoGdrive) setAutoGdrive.checked = true;
+            applySettingsToForm(defaults);
+            showToast('Pengaturan dikembalikan ke default.');
+        });
+
+        loadSettings();
+
+        // === Logika Pengaturan Daftar Anggota (Pelapor) ===
+        const ANGGOTA_KEY = 'qw84_anggota_list';
+        const DEFAULT_ANGGOTA = [
+            { label: 'Aiptu Kiswantoro', nama: 'KISWANTORO', pangkat: 'AIPTU NRP 84030491' },
+            { label: 'Aiptu Agus Setiawan', nama: 'AGUS SETIAWAN', pangkat: 'AIPTU NRP 82010123' },
+            { label: 'Aipda Budi Santoso', nama: 'BUDI SANTOSO', pangkat: 'AIPDA NRP 85050234' },
+            { label: 'Bripka Eka Agung', nama: 'EKA AGUNG', pangkat: 'BRIPKA NRP 87060345' },
+            { label: 'Bripka Hendra Wijaya', nama: 'HENDRA WIJAYA', pangkat: 'BRIPKA NRP 88070456' },
+            { label: 'Brigadir Dedi Kurniawan', nama: 'DEDI KURNIAWAN', pangkat: 'BRIGADIR NRP 90080567' },
+            { label: 'Briptu Rizky Pratama', nama: 'RIZKY PRATAMA', pangkat: 'BRIPTU NRP 94090678' },
+            { label: 'Bripda Fajar Nugroho', nama: 'FAJAR NUGROHO', pangkat: 'BRIPDA NRP 99100789' }
+        ];
+
+        const anggotaListContainer = document.getElementById('anggotaListContainer');
+        const addAnggotaBtn = document.getElementById('addAnggotaBtn');
+        const saveAnggotaBtn = document.getElementById('saveAnggotaBtn');
+        const resetAnggotaBtn = document.getElementById('resetAnggotaBtn');
+        let anggotaList = [];
+
+        function getStoredAnggota() {
+            try {
+                const raw = localStorage.getItem(ANGGOTA_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {
+                console.error('Gagal memuat daftar anggota:', e);
+            }
+            return DEFAULT_ANGGOTA.map(a => ({ ...a }));
+        }
+
+        function renderAnggotaDropdown() {
+            const currentVal = namaPelaporHeader.value;
+            namaPelaporHeader.innerHTML = '';
+            anggotaList.forEach((a, idx) => {
+                const opt = document.createElement('option');
+                opt.value = a.label || a.nama;
+                opt.dataset.nama = a.nama;
+                opt.dataset.pangkat = a.pangkat;
+                opt.textContent = `${idx + 1}. ${a.label || a.nama}${a.pangkat ? ' (' + a.pangkat + ')' : ''}`;
+                if ((a.label || a.nama) === currentVal) opt.selected = true;
+                namaPelaporHeader.appendChild(opt);
+            });
+            const sel = namaPelaporHeader.options[namaPelaporHeader.selectedIndex];
+            if (sel) {
+                pelaporNama.value = sel.dataset.nama || '';
+                pelaporPangkat.value = sel.dataset.pangkat || '';
+            }
+        }
+
+        function renderAnggotaEditor() {
+            anggotaListContainer.innerHTML = '';
+            anggotaList.forEach((a, idx) => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-neutral-950 border border-neutral-800 rounded-xl p-3 items-end';
+                row.innerHTML = `
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] text-neutral-400 mb-1">Label Tampilan (${idx + 1})</label>
+                        <input type="text" data-field="label" data-idx="${idx}" value="${a.label || ''}" placeholder="Aiptu Kiswantoro"
+                            class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div class="sm:col-span-4">
+                        <label class="block text-[11px] text-neutral-400 mb-1">Nama Tanda Tangan</label>
+                        <input type="text" data-field="nama" data-idx="${idx}" value="${a.nama || ''}" placeholder="KISWANTORO"
+                            class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div class="sm:col-span-3">
+                        <label class="block text-[11px] text-neutral-400 mb-1">Pangkat &amp; NRP</label>
+                        <input type="text" data-field="pangkat" data-idx="${idx}" value="${a.pangkat || ''}" placeholder="AIPTU NRP ..."
+                            class="w-full rounded-lg border border-neutral-700 bg-neutral-900 text-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div class="sm:col-span-1 flex justify-end">
+                        <button type="button" data-remove="${idx}" title="Hapus Anggota"
+                            class="p-2 rounded-lg bg-neutral-800 hover:bg-red-600/20 text-neutral-400 hover:text-red-400 border border-neutral-700 transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                anggotaListContainer.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        anggotaListContainer.addEventListener('input', (e) => {
+            const idx = e.target.dataset.idx;
+            const field = e.target.dataset.field;
+            if (idx !== undefined && field) {
+                anggotaList[idx][field] = e.target.value;
+            }
+        });
+
+        anggotaListContainer.addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-remove]');
+            if (!btn) return;
+            if (anggotaList.length <= 1) {
+                showToast('Minimal harus ada 1 anggota.', true);
+                return;
+            }
+            const idx = parseInt(btn.dataset.remove, 10);
+            anggotaList.splice(idx, 1);
+            renderAnggotaEditor();
+        });
+
+        addAnggotaBtn.addEventListener('click', () => {
+            anggotaList.push({ label: '', nama: '', pangkat: '' });
+            renderAnggotaEditor();
+        });
+
+        saveAnggotaBtn.addEventListener('click', () => {
+            const cleaned = anggotaList.filter(a => (a.label || '').trim() || (a.nama || '').trim());
+            if (cleaned.length === 0) {
+                showToast('Isi minimal 1 data anggota sebelum menyimpan.', true);
+                return;
+            }
+            anggotaList = cleaned.map(a => ({
+                label: (a.label || a.nama).trim(),
+                nama: (a.nama || a.label).trim().toUpperCase(),
+                pangkat: (a.pangkat || '').trim()
+            }));
+            localStorage.setItem(ANGGOTA_KEY, JSON.stringify(anggotaList));
+            renderAnggotaEditor();
+            renderAnggotaDropdown();
+            showToast('Daftar anggota berhasil disimpan & diperbarui!');
+        });
+
+        resetAnggotaBtn.addEventListener('click', () => {
+            localStorage.removeItem(ANGGOTA_KEY);
+            anggotaList = DEFAULT_ANGGOTA.map(a => ({ ...a }));
+            renderAnggotaEditor();
+            renderAnggotaDropdown();
+            showToast('Daftar anggota dikembalikan ke default.');
+        });
+
+        anggotaList = getStoredAnggota();
+        renderAnggotaEditor();
+        renderAnggotaDropdown();
+
+        // === Fitur Isi Otomatis dengan OCR (Tesseract.js) ===
+        const ocrFileInput = document.getElementById('ocrFile');
+        const ocrStatus = document.getElementById('ocrStatus');
+        const ocrProgressWrap = document.getElementById('ocrProgressWrap');
+        const ocrProgressBar = document.getElementById('ocrProgressBar');
+        const ocrResultWrap = document.getElementById('ocrResultWrap');
+        const ocrRawText = document.getElementById('ocrRawText');
+        const applyOcrBtn = document.getElementById('applyOcrBtn');
+
+        function parseAndFillFromOCR(text) {
+            const cleaned = text.replace(/\r/g, '');
+            let filledCount = 0;
+
+            // 1. Cari Nomor LP / Peristiwa
+            const lpMatch = cleaned.match(/(?:Nomor\s*LP|No\.?\s*LP|LP\s*\/)\s*[:\-]?\s*(.+)/i);
+            if (lpMatch && lpMatch[1]) {
+                document.getElementById('nomorLP').value = lpMatch[1].trim();
+                filledCount++;
+            }
+
+            // 2. Cari Koordinat (format desimal atau DMS)
+            const dmsMatch = cleaned.match(/\d{1,2}°\s*\d{1,2}'\s*\d{1,2}(?:\.\d+)?"?\s*[NS]\s+\d{1,3}°\s*\d{1,2}'\s*\d{1,2}(?:\.\d+)?"?\s*[EW]/i);
+            const decMatch = cleaned.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+            if (dmsMatch) {
+                koordinatInput.value = dmsMatch[0].trim();
+                filledCount++;
+            } else if (decMatch) {
+                const lat = parseFloat(decMatch[1]);
+                const lng = parseFloat(decMatch[2]);
+                koordinatInput.value = `${toDMS(lat, true)} ${toDMS(lng, false)}`;
+                filledCount++;
+            }
+
+            // 3. Cari Tanggal (DD/MM/YYYY atau DD-MM-YYYY)
+            const dateMatch = cleaned.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (dateMatch) {
+                const dd = dateMatch[1].padStart(2, '0');
+                const mm = dateMatch[2].padStart(2, '0');
+                const yyyy = dateMatch[3];
+                const isoDate = `${yyyy}-${mm}-${dd}`;
+                tglPelaksanaanInput.value = isoDate;
+                document.getElementById('tglOlahTKP').value = isoDate;
+                filenamePreview.textContent = `QW8.4 ${dd}-${mm}-${yyyy}.docx`;
+                filledCount++;
+            }
+
+            // 4. Cari Nama Tempat / TKP / Alamat
+            const tempatMatch = cleaned.match(/(?:Nama\s*tempat|Alamat|Lokasi|TKP)\s*[:\-]?\s*(.+)/i);
+            if (tempatMatch && tempatMatch[1]) {
+                namaTempat.value = tempatMatch[1].trim();
+                filledCount++;
+            }
+
+            // 5. Cari Uraian / Kronologis
+            const uraianMatch = cleaned.match(/(?:Uraian|Kronologis|Hasil)\s*[:\-]?\s*([\s\S]+)/i);
+            if (uraianMatch && uraianMatch[1].trim().length > 15) {
+                document.getElementById('uraianHasil').value = uraianMatch[1].trim();
+                filledCount++;
+            } else if (cleaned.trim().length > 20 && filledCount === 0) {
+                // Jika pola tidak spesifik, masukkan ke kolom uraian agar tetap membantu
+                document.getElementById('uraianHasil').value = cleaned.trim();
+                filledCount++;
+            }
+
+            showToast(`OCR selesai: ${filledCount} bagian berhasil diisi otomatis.`);
+        }
+
+        if (ocrFileInput) {
+            ocrFileInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                ocrProgressWrap.classList.remove('hidden');
+                ocrProgressBar.style.width = '5%';
+                ocrStatus.textContent = 'Memulai pemindaian OCR...';
+
+                try {
+                    const result = await Tesseract.recognize(file, 'ind', {
+                        logger: (m) => {
+                            if (m.status === 'recognizing text') {
+                                const pct = Math.round(m.progress * 100);
+                                ocrProgressBar.style.width = `${pct}%`;
+                                ocrStatus.textContent = `Memindai teks... ${pct}%`;
+                            } else {
+                                ocrStatus.textContent = 'Menyiapkan mesin OCR...';
+                            }
+                        }
+                    });
+                    const text = result.data.text || '';
+                    ocrRawText.value = text;
+                    ocrResultWrap.classList.remove('hidden');
+                    ocrProgressBar.style.width = '100%';
+                    ocrStatus.textContent = 'Pemindaian selesai!';
+                    parseAndFillFromOCR(text);
+                } catch (err) {
+                    console.error('OCR Error:', err);
+                    ocrStatus.textContent = 'Gagal memindai gambar.';
+                    showToast('Gagal menjalankan OCR pada gambar tersebut.', true);
+                }
+            });
+        }
+
+        if (applyOcrBtn) {
+            applyOcrBtn.addEventListener('click', () => {
+                if (ocrRawText.value.trim()) {
+                    parseAndFillFromOCR(ocrRawText.value);
+                }
+            });
+        }
+
+        // Hubungkan tombol Kamera OCR ke proses OCR yang sama
+        const ocrCameraInput = document.getElementById('ocrCamera');
+        if (ocrCameraInput) {
+            ocrCameraInput.addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                ocrProgressWrap.classList.remove('hidden');
+                ocrProgressBar.style.width = '5%';
+                ocrStatus.textContent = 'Memindai foto dari kamera...';
+                try {
+                    const result = await Tesseract.recognize(file, 'ind', {
+                        logger: (m) => {
+                            if (m.status === 'recognizing text') {
+                                const pct = Math.round(m.progress * 100);
+                                ocrProgressBar.style.width = `${pct}%`;
+                                ocrStatus.textContent = `Memindai teks... ${pct}%`;
+                            }
+                        }
+                    });
+                    const text = result.data.text || '';
+                    ocrRawText.value = text;
+                    ocrResultWrap.classList.remove('hidden');
+                    ocrProgressBar.style.width = '100%';
+                    ocrStatus.textContent = 'Pemindaian kamera selesai!';
+                    parseAndFillFromOCR(text);
+                } catch (err) {
+                    ocrStatus.textContent = 'Gagal memindai foto kamera.';
+                    showToast('Gagal menjalankan OCR dari kamera.', true);
+                }
+            });
+        }
+
+        // === Pengaturan Daftar Polsek ===
+        const POLSEK_KEY = 'qw84_polsek_list';
+        const DEFAULT_POLSEK = [
+            'Polsek Cikarang Pusat', 'Polsek Cikarang Utara', 'Polsek Cikarang Barat',
+            'Polsek Cikarang Selatan', 'Polsek Cikarang Timur', 'Polsek Cibarusah',
+            'Polsek Serang Baru', 'Polsek Setu', 'Polsek Tambun Selatan',
+            'Polsek Tambun Utara', 'Polsek Cibitung', 'Polsek Babelan',
+            'Polsek Tarumajaya', 'Polsek Tambelang', 'Polsek Sukawangi',
+            'Polsek Sukatani', 'Polsek Kedung Waringin', 'Polsek Pebayuran',
+            'Polsek Cabang Bungin', 'Polsek Muara Gembong', 'Polsek Bojongmangu'
+        ];
+        const polsekSelect = document.getElementById('polsek');
+        const polsekListEditor = document.getElementById('polsekListEditor');
+        const savePolsekBtn = document.getElementById('savePolsekBtn');
+        const resetPolsekBtn = document.getElementById('resetPolsekBtn');
+
+        function renderPolsekDropdown(list) {
+            const current = polsekSelect.value;
+            polsekSelect.innerHTML = '<option value="">-- Tingkat Polres (Kosongkan) --</option>';
+            list.forEach((p) => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                if (p === current) opt.selected = true;
+                polsekSelect.appendChild(opt);
+            });
+        }
+
+        function loadPolsekList() {
+            try {
+                const raw = localStorage.getItem(POLSEK_KEY);
+                const list = raw ? JSON.parse(raw) : DEFAULT_POLSEK;
+                if (polsekListEditor) polsekListEditor.value = list.join('\n');
+                renderPolsekDropdown(list);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        if (savePolsekBtn) {
+            savePolsekBtn.addEventListener('click', () => {
+                const list = polsekListEditor.value.split('\n').map(s => s.trim()).filter(Boolean);
+                if (list.length === 0) {
+                    showToast('Isi minimal 1 nama Polsek.', true);
+                    return;
+                }
+                localStorage.setItem(POLSEK_KEY, JSON.stringify(list));
+                renderPolsekDropdown(list);
+                showToast('Daftar Polsek berhasil disimpan!');
+            });
+        }
+
+        if (resetPolsekBtn) {
+            resetPolsekBtn.addEventListener('click', () => {
+                localStorage.removeItem(POLSEK_KEY);
+                polsekListEditor.value = DEFAULT_POLSEK.join('\n');
+                renderPolsekDropdown(DEFAULT_POLSEK);
+                showToast('Daftar Polsek dikembalikan ke default.');
+            });
+        }
+        loadPolsekList();
+
+        // === Helper Ringkasan Laporan ===
+        function buildReportSummary() {
+            const polsek = document.getElementById('polsek').value || 'Tingkat Polres';
+            const tgl = document.getElementById('tglPelaksanaan').value;
+            const pejabat = document.getElementById('pejabatPelaksana').value;
+            const nomorLP = document.getElementById('nomorLP').value;
+            const tempat = document.getElementById('namaTempat').value;
+            const koord = document.getElementById('koordinat').value;
+            const dukungan = document.getElementById('dukungan').value;
+            const statusPerkara = document.getElementById('statusPerkara').value;
+            const uraian = document.getElementById('uraianHasil').value;
+            const statusKeg = document.getElementById('statusKegiatan').value;
+            const bukti = document.getElementById('buktiDukung').value || '-';
+            const pelapor = `${document.getElementById('pelaporNama').value} (${document.getElementById('pelaporPangkat').value})`;
+
+            return `*LAPORAN QW8.4 OLah TKP ILMIAH*\n` +
+                `Polres: Polres Metro Bekasi\n` +
+                `Polsek: ${polsek}\n` +
+                `Tanggal: ${tgl}\n` +
+                `Pejabat Pelaksana: ${pejabat}\n` +
+                `Pelapor: ${pelapor}\n\n` +
+                `*Nomor LP/Peristiwa:*\n${nomorLP}\n\n` +
+                `*Lokasi TKP:*\n${tempat}\nKoordinat: ${koord}\n\n` +
+                `*Dukungan:* ${dukungan} | *Status Perkara:* ${statusPerkara}\n\n` +
+                `*Uraian Hasil & Tindak Lanjut:*\n${uraian}\n\n` +
+                `*Status Kegiatan:* ${statusKeg}\n` +
+                `*Bukti Dukung (Drive):* ${bukti}`;
+        }
+
+        // === Tombol Lihat Hasil (Modal Preview) ===
+        const previewBtn = document.getElementById('previewBtn');
+        const previewModal = document.getElementById('previewModal');
+        const previewContent = document.getElementById('previewContent');
+        const closePreviewModal = document.getElementById('closePreviewModal');
+        const closePreviewBtn = document.getElementById('closePreviewBtn');
+        const copyPreviewBtn = document.getElementById('copyPreviewBtn');
+
+        if (previewBtn) {
+            previewBtn.addEventListener('click', () => {
+                previewContent.textContent = buildReportSummary();
+                previewModal.classList.remove('hidden');
+            });
+        }
+        [closePreviewModal, closePreviewBtn].forEach(el => {
+            if (el) el.addEventListener('click', () => previewModal.classList.add('hidden'));
+        });
+        if (copyPreviewBtn) {
+            copyPreviewBtn.addEventListener('click', () => {
+                const ta = document.createElement('textarea');
+                ta.value = previewContent.textContent;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Teks laporan disalin ke clipboard!');
+            });
+        }
+
+        // === Tombol Kirim via WhatsApp ke Grup Unit Ident Polrestro Bekasi ===
+        const waBtn = document.getElementById('waBtn');
+        if (waBtn) {
+            waBtn.addEventListener('click', () => {
+                const header = `Kepada: *Grup Unit Ident Polrestro Bekasi*\n\n`;
+                const text = encodeURIComponent(header + buildReportSummary());
+                window.open(`https://wa.me/?text=${text}`, '_blank');
+                showToast('Membuka WhatsApp — silakan pilih Grup Unit Ident Polrestro Bekasi.');
+            });
+        }
+
+        // === Tombol Google Kalender ===
+        function syncToGoogleCalendar() {
+            const rawDate = (document.getElementById('tglPelaksanaan').value || '2026-12-13').replace(/-/g, '');
+            const title = encodeURIComponent(`QW8.4 Olah TKP - ${document.getElementById('nomorLP').value.slice(0, 60)}`);
+            const details = encodeURIComponent(buildReportSummary());
+            const location = encodeURIComponent(document.getElementById('namaTempat').value);
+            const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${rawDate}/${rawDate}&details=${details}&location=${location}`;
+            window.open(url, '_blank');
+        }
+
+        // === Tombol Google Drive (Simpan Dokumen) ===
+        function syncToGoogleDrive() {
+            const driveLink = (document.getElementById('buktiDukung').value || setBuktiDukung.value || '').trim();
+            const targetUrl = driveLink.startsWith('http') ? driveLink : 'https://drive.google.com/drive/my-drive';
+            window.open(targetUrl, '_blank');
+        }
+
+        const gcalBtn = document.getElementById('gcalBtn');
+        if (gcalBtn) gcalBtn.addEventListener('click', syncToGoogleCalendar);
+
+        const gdriveBtn = document.getElementById('gdriveBtn');
+        if (gdriveBtn) gdriveBtn.addEventListener('click', syncToGoogleDrive);
+
+        // Sinkronisasi otomatis Google Kalender & Google Drive saat tombol Simpan ke .DOCX ditekan
+        if (qwForm) {
+            qwForm.addEventListener('submit', () => {
+                const syncCfg = getCurrentSyncConfig();
+                if (syncCfg.autoGcal) {
+                    setTimeout(() => syncToGoogleCalendar(), 300);
+                }
+                if (syncCfg.autoGdrive) {
+                    setTimeout(() => syncToGoogleDrive(), 700);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
