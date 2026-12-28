@@ -37,6 +37,25 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #f97316;
         }
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111111 !important;
+            }
+            header, footer, #toast, #mapModal, #previewModal, #docxPreviewModal, #tabFormContent, #tabSettingsContent {
+                display: none !important;
+            }
+            #printableDocArea {
+                display: block !important;
+                position: static !important;
+                background: #ffffff !important;
+                color: #111111 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-neutral-950 text-neutral-100 antialiased min-h-screen flex flex-col">
@@ -161,6 +180,110 @@
                         </div>
                         <textarea id="ocrRawText" rows="4" readonly
                             class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 px-3 py-2 text-xs font-mono focus:outline-none"></textarea>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 1: Identitas Laporan -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="file-text" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">1. Identitas Laporan</h2>
+                </div>
+                <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Hidden Polda & Polres -->
+                    <input type="hidden" id="polda" value="Metro Jaya">
+                    <input type="hidden" id="polres" value="Polres Metro Bekasi">
+
+                    <div>
+                        <label for="polsek" class="block text-sm font-medium text-neutral-300 mb-1">Polsek <span class="text-xs text-neutral-500 font-normal">(Kabupaten Bekasi)</span></label>
+                        <select id="polsek"
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            <option value="">-- Tingkat Polres (Kosongkan) --</option>
+                            <option value="Polsek Cikarang Pusat" selected>Polsek Cikarang Pusat</option>
+                            <option value="Polsek Cikarang Utara">Polsek Cikarang Utara</option>
+                            <option value="Polsek Cikarang Barat">Polsek Cikarang Barat</option>
+                            <option value="Polsek Cikarang Selatan">Polsek Cikarang Selatan</option>
+                            <option value="Polsek Cikarang Timur">Polsek Cikarang Timur</option>
+                            <option value="Polsek Cibarusah">Polsek Cibarusah</option>
+                            <option value="Polsek Serang Baru">Polsek Serang Baru</option>
+                            <option value="Polsek Setu">Polsek Setu</option>
+                            <option value="Polsek Tambun Selatan">Polsek Tambun Selatan</option>
+                            <option value="Polsek Tambun Utara">Polsek Tambun Utara</option>
+                            <option value="Polsek Cibitung">Polsek Cibitung</option>
+                            <option value="Polsek Babelan">Polsek Babelan</option>
+                            <option value="Polsek Tarumajaya">Polsek Tarumajaya</option>
+                            <option value="Polsek Tambelang">Polsek Tambelang</option>
+                            <option value="Polsek Sukawangi">Polsek Sukawangi</option>
+                            <option value="Polsek Sukatani">Polsek Sukatani</option>
+                            <option value="Polsek Kedung Waringin">Polsek Kedung Waringin</option>
+                            <option value="Polsek Pebayuran">Polsek Pebayuran</option>
+                            <option value="Polsek Cabang Bungin">Polsek Cabang Bungin</option>
+                            <option value="Polsek Muara Gembong">Polsek Muara Gembong</option>
+                            <option value="Polsek Bojongmangu">Polsek Bojongmangu</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="tglPelaksanaan" class="block text-sm font-medium text-neutral-300 mb-1">Tanggal Pelaksanaan <span class="text-xs text-orange-400 font-normal">(Nama file)</span></label>
+                        <input type="date" id="tglPelaksanaan" value="2026-12-13" required
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                    </div>
+                    <div>
+                        <label for="pejabatPelaksana" class="block text-sm font-medium text-neutral-300 mb-1">Pejabat Pelaksana</label>
+                        <select id="pejabatPelaksana"
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            <option value="Kabid Labfor / Inafis / Dokpol" selected>Kabid Labfor / Inafis / Dokpol</option>
+                            <option value="Kabid Labfor">Kabid Labfor</option>
+                            <option value="Inafis">Inafis</option>
+                            <option value="Dokpol">Dokpol</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="namaPelaporHeader" class="block text-sm font-medium text-neutral-300 mb-1">Nama dan Pangkat Pelapor</label>
+                        <select id="namaPelaporHeader"
+                            class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            <option value="Aiptu Kiswantoro" data-nama="KISWANTORO" data-pangkat="AIPTU NRP 84030491" selected>1. Aiptu Kiswantoro (NRP 84030491)</option>
+                            <option value="Aiptu Agus Setiawan" data-nama="AGUS SETIAWAN" data-pangkat="AIPTU NRP 82010123">2. Aiptu Agus Setiawan</option>
+                            <option value="Aipda Budi Santoso" data-nama="BUDI SANTOSO" data-pangkat="AIPDA NRP 85050234">3. Aipda Budi Santoso</option>
+                            <option value="Bripka Eka Agung" data-nama="EKA AGUNG" data-pangkat="BRIPKA NRP 87060345">4. Bripka Eka Agung</option>
+                            <option value="Bripka Hendra Wijaya" data-nama="HENDRA WIJAYA" data-pangkat="BRIPKA NRP 88070456">5. Bripka Hendra Wijaya</option>
+                            <option value="Brigadir Dedi Kurniawan" data-nama="DEDI KURNIAWAN" data-pangkat="BRIGADIR NRP 90080567">6. Brigadir Dedi Kurniawan</option>
+                            <option value="Briptu Rizky Pratama" data-nama="RIZKY PRATAMA" data-pangkat="BRIPTU NRP 94090678">7. Briptu Rizky Pratama</option>
+                            <option value="Bripda Fajar Nugroho" data-nama="FAJAR NUGROHO" data-pangkat="BRIPDA NRP 99100789">8. Bripda Fajar Nugroho</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Isi Laporan -->
+            <section class="bg-neutral-900 rounded-2xl shadow-sm border border-neutral-800 overflow-hidden">
+                <div class="bg-neutral-950/60 px-6 py-4 border-b border-neutral-800 flex items-center space-x-2">
+                    <i data-lucide="clipboard-list" class="w-5 h-5 text-orange-500"></i>
+                    <h2 class="text-base font-bold text-white">2. Isi Laporan</h2>
+                </div>
+                <div class="p-6 space-y-6">
+
+                    <!-- Bagian A -->
+                    <div class="space-y-4">
+                        <h3 class="text-sm font-bold text-orange-400 bg-orange-500/10 px-3 py-2 rounded-lg border border-orange-500/20">
+                            a. Penerapan standar olah TKP dan penjagaan integritas barang bukti
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="nomorLP" class="block text-sm font-medium text-neutral-300 mb-1">Nomor LP / Judul Peristiwa</label>
+                                <input type="text" id="nomorLP" value="PENEMUAN MAYAT DIDUGA KARENA SAKIT DI WILAYAH DESA HEGARMUKTI"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label for="tglOlahTKP" class="block text-sm font-medium text-neutral-300 mb-1">Tanggal Olah TKP</label>
+                                <input type="date" id="tglOlahTKP" value="2026-12-13"
+                                    class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label for="koordinat" class="block text-sm font-medium text-neutral-300 mb-1">Koordinat <span class="text-xs text-neutral-500 font-normal">(Format DMS)</span></label>
+                                <div class="flex flex-wrap gap-2">
+                                    <input type="text" id="koordinat" value='6°20&apos;32.1"S 107°11&apos;00.9"E'
+                                        class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-white px-3.5 py-2.5                   class="w-full rounded-xl border border-neutral-700 bg-neutral-950 text-neutral-300 px-3 py-2 text-xs font-mono focus:outline-none"></textarea>
                     </div>
                 </div>
             </section>
