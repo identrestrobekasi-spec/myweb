@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deris AI — Asisten Ahli Hukum Indonesia (KUHP, KUHAP & UU RI)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Merriweather untuk nuansa hukum yang berwibawa -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Marked.js untuk rendering Markdown yang rapi -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070E1A',
+                            900: '#0B162C',
+                            800: '#132445',
+                            700: '#1D3561',
+                        },
+                        gold: {
+                            400: '#E5B95C',
+                            500: '#D4AF37',
+                            600: '#B59225',
+                            700: '#8F7118',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb {
+            background: #1D3561;
+        }
+        .sidebar-scroll::-webkit-scrollbar-thumb:hover {
+            background: #2C4D85;
+        }
+
+        /* Styling untuk konten Markdown hasil AI */
+        .prose-legal h1, .prose-legal h2, .prose-legal h3, .prose-legal h4 {
+            font-weight: 700;
+            color: #0B162C;
+            margin-top: 1.1em;
+            margin-bottom: 0.45em;
+            line-height: 1.35;
+        }
+        .prose-legal h3 {
+            font-size: 1.02rem;
+            border-left: 3px solid #D4AF37;
+            padding-left: 0.65rem;
+            background: #FFFBEB;
+            padding-top: 0.25rem;
+            padding-bottom: 0.25rem;
+            border-radius: 0 0.375rem 0.375rem 0;
+        }
+        .prose-legal p {
+            margin-bottom: 0.65em;
+            line-height: 1.65;
+            color: #334155;
+        }
+        .prose-legal ul, .prose-legal ol {
+            margin-left: 1.25rem;
+            margin-bottom: 0.75em;
+            color: #334155;
+        }
+        .prose-legal ul {
+            list-style-type: disc;
+        }
+        .prose-legal ol {
+            list-style-type: decimal;
+        }
+        .prose-legal li {
+            margin-bottom: 0.3em;
+            line-height: 1.6;
+        }
+        .prose-legal strong {
+            color: #0B162C;
+            font-weight: 600;
+        }
+        .prose-legal blockquote {
+            border-left: 3px solid #0B162C;
+            background-color: #F8FAFC;
+            padding: 0.65rem 0.9rem;
+            margin: 0.75rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+            font-family: 'Merriweather', serif;
+            font-size: 0.88rem;
+            font-style: italic;
+            color: #1E293B;
+        }
+
+        /* Animasi titik loading */
+        @keyframes bounce-dot {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot {
+            animation: bounce-dot 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Animasi pulse untuk tombol mikrofon aktif */
+        @keyframes mic-pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .mic-recording {
+            animation: mic-pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen overflow-hidden flex flex-col font-sans antialiased">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Layout Utama -->
+    <div class="flex flex-1 h-full overflow-hidden">
+
+        <!-- SIDEBAR: Contoh Kasus & Info -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[330px] sm:w-[360px] bg-navy-900 text-slate-100 flex flex-col h-full transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out border-r border-navy-800 shadow-2xl lg:shadow-none">
+            
+            <!-- Brand Header -->
+            <div class="p-5 border-b border-navy-800 flex items-center justify-between bg-navy-950/40">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20 text-navy-950 shrink-0">
+                        <i data-lucide="scale" class="w-5 h-5 stroke-[2.2]"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-serif font-bold text-lg tracking-tight text-white leading-tight">
+                            Deris <span class="text-gold-400">AI</span>
+                        </h1>
+                        <p class="text-[11px] text-slate-400 font-medium tracking-wide uppercase">
+                            KUHP • KUHAP • UU RI
+                        </p>
+                    </div>
+                </div>
+                <button id="closeSidebarBtn" class="lg:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800 transition-colors" aria-label="Tutup Menu">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Header Panel Contoh Kasus -->
+            <div class="px-5 pt-4 pb-3 border-b border-navy-800/80">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-gold-400"></i>
+                        <h2 class="text-sm font-semibold text-white tracking-wide">Contoh Kasus</h2>
+                    </div>
+                    <span id="caseCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-navy-800 text-gold-400 font-medium border border-navy-700">8 Kasus</span>
+                </div>
+
+                <!-- Pencarian Cepat Contoh Kasus -->
+                <div class="relative mb-3">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="caseSearchInput" 
+                        placeholder="Cari judul, pasal, atau topik..." 
+                        class="w-full bg-navy-950/70 border border-navy-700 focus:border-gold-500/60 text-xs text-slate-100 placeholder-slate-400 rounded-lg pl-8 pr-7 py-2 focus:outline-none transition-colors"
+                    >
+                    <button type="button" id="clearCaseSearchBtn" class="hidden text-slate-400 hover:text-white absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer" title="Hapus pencarian">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Kategori Kasus -->
+                <div id="categoryFilters" class="flex flex-wrap gap-1.5">
+                    <!-- Chip kategori di-render via JS -->
+                </div>
+            </div>
+
+            <!-- Daftar Kartu Contoh Kasus -->
+            <div id="casesContainer" class="flex-1 overflow-y-auto sidebar-scroll p-4 space-y-3">
+                <!-- Kartu kasus di-render via JS -->
+            </div>
+
+            <!-- Disclaimer Hukum di Sidebar Footer -->
+            <div class="p-4 bg-navy-950/70 border-t border-navy-800 text-[11px] text-slate-400 leading-relaxed">
+                <div class="flex items-start gap-2">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-gold-500 shrink-0 mt-0.5"></i>
+                    <p>
+                        <strong class="text-slate-200">Disclaimer:</strong> Analisis Deris AI bersifat informatif & edukatif, bukan pengganti nasihat hukum resmi dari advokat berlisensi.
+                    </p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- AREA UTAMA: Header + Fokus Referensi + Chat + Input -->
+        <main class="flex-1 flex flex-col h-full bg-slate-50 relative overflow-hidden">
+            
+            <!-- Top Navigation Bar -->
+            <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between shrink-0 z-10 shadow-xs">
+                <div class="flex items-center gap-3">
+                    <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl bg-navy-900 text-white hover:bg-navy-800 transition-colors flex items-center gap-1.5 text-xs font-medium px-3" aria-label="Buka Contoh Kasus">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                        <span>Contoh Kasus</span>
+                    </button>
+                    <div class="hidden sm:block">
+                        <h2 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+                            Konsultasi Hukum Interaktif
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button id="openChecklistBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-navy-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-all cursor-pointer" title="Ceklis Alat Bukti Pasal 184 KUHAP & Unsur">
+                        <i data-lucide="check-square" class="w-3.5 h-3.5 text-gold-600"></i>
+                        <span class="hidden md:inline">Ceklis Bukti</span>
+                        <span id="headerChecklistBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-navy-900 text-gold-400 font-bold">0%</span>
+                    </button>
+                    <button id="openGuideBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all cursor-pointer" title="Lihat Alur Penanganan Perkara">
+                        <i data-lucide="git-branch" class="w-3.5 h-3.5 text-navy-800"></i>
+                        <span class="hidden md:inline">Alur Hukum</span>
+                    </button>
+                    <button id="newChatBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold text-navy-900 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all cursor-pointer" title="Hapus riwayat dan mulai konsultasi baru">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Baru</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Baris Fokus Referensi Hukum -->
+            <div class="bg-white/90 backdrop-blur-xs border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto shrink-0">
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider shrink-0 flex items-center gap-1 mr-1">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5 text-gold-600"></i>
+                    Fokus:
+                </span>
+                <div id="focusChips" class="flex items-center gap-1.5 shrink-0">
+                    <!-- Chip Fokus Referensi di-render via JS -->
+                </div>
+            </div>
+
+            <!-- Area Pesan Chat -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6">
+                <!-- Pesan selamat datang & percakapan di-render via JS -->
+            </div>
+
+            <!-- Toast Notification (pengganti alert) -->
+            <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 bg-navy-900 text-white px-4 py-2.5 rounded-xl shadow-xl border border-gold-500/40 text-xs font-medium flex items-center gap-2 z-50 opacity-0 pointer-events-none transition-all duration-300">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400"></i>
+                <span id="toastMessage">Berhasil disalin</span>
+            </div>
+
+            <!-- Area Input Chat -->
+            <div class="bg-white border-t border-slate-200 px-4 sm:px-6 py-3.5 shrink-0 shadow-[0_-4px_20px_-10px_rgba(0,0,0,0.06)]">
+                <form id="chatForm" class="max-w-4xl mx-auto">
+                    <!-- Indikator status mikrofon saat mendengarkan -->
+                    <div id="micStatusBar" class="hidden mb-2 px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                            <span>Mendengarkan suara Anda (Bahasa Indonesia)...</span>
+                        </div>
+                        <button type="button" id="stopMicQuickBtn" class="text-[11px] font-bold underline hover:text-red-900 cursor-pointer">Hentikan</button>
+                    </div>
+                    <div class="relative flex items-end gap-2 bg-slate-50 border border-slate-300 focus-within:border-navy-800 focus-within:ring-2 focus-within:ring-navy-900/10 rounded-2xl p-2 transition-all">
+                        <textarea 
+                            id="userInput" 
+                            rows="1" 
+                            placeholder="Ceritakan kronologi kasus atau gunakan tombol mikrofon untuk bicara..." 
+                            class="w-full bg-transparent text-sm text-slate-800 placeholder-slate-400 px-3 py-2 focus:outline-none resize-none max-h-36 leading-relaxed"
+                            required
+                        ></textarea>
+                        <button 
+                            type="button" 
+                            id="micBtn"
+                            class="bg-slate-200 hover:bg-slate-300 text-navy-900 p-3 rounded-xl transition-all shrink-0 shadow-xs flex items-center justify-center cursor-pointer"
+                            aria-label="Input Suara (Mikrofon)"
+                            title="Bicara menggunakan mikrofon (Bahasa Indonesia)"
+                        >
+                            <i data-lucide="mic" id="micIcon" class="w-4 h-4"></i>
+                        </button>
+                        <button 
+                            type="submit" 
+                            id="sendBtn"
+                            class="bg-navy-900 hover:bg-navy-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-gold-400 p-3 rounded-xl transition-all shrink-0 shadow-sm flex items-center justify-center cursor-pointer"
+                            aria-label="Kirim Pertanyaan"
+                        >
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between mt-2 px-1">
+                        <p class="text-[10px] sm:text-[11px] text-slate-400">
+                            Tekan <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-500 font-mono text-[10px]">Enter</kbd> untuk kirim, <kbd class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-500 font-mono text-[10px]">Shift+Enter</kbd> untuk baris baru.
+                        </p>
+                        <p class="text-[10px] sm:text-[11px] text-slate-400 hidden sm:block">
+                            Didukung oleh <span class="font-semibold text-navy-800">Deris Engine</span> (Gemini AI)
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ============================================================
+         DRAWER INTERAKTIF 1: CEKLIS UNSUR & ALAT BUKTI (PASAL 184 KUHAP)
+         ============================================================ -->
+    <div id="checklistOverlay" class="fixed inset-0 bg-navy-950/60 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <div id="checklistDrawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+        <div class="bg-navy-900 text-white p-5 flex items-center justify-between border-b border-navy-800">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-500/40 text-gold-400 flex items-center justify-center">
+                    <i data-lucide="check-square" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-serif font-bold text-base">Ceklis Unsur & Bukti</h3>
+                    <p class="text-[11px] text-slate-300">Sesuai Pasal 184 KUHAP & Pembuktian Hukum</p>
+                </div>
+            </div>
+            <button id="closeChecklistBtn" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800 transition-colors cursor-pointer">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Progress Bar Kesiapan Bukti -->
+        <div class="p-4 bg-slate-50 border-b border-slate-200">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span class="text-navy-900">Kesiapan Alat Bukti & Unsur</span>
+                <span id="checklistPercent" class="text-gold-700 font-bold">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="checklistProgressBar" class="h-full bg-gradient-to-r from-navy-900 via-gold-600 to-gold-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <p id="checklistStatusText" class="text-[11px] text-slate-500 mt-1.5">
+                Minimal 2 alat bukti yang sah diperlukan untuk proses pidana (Pasal 183 KUHAP).
+            </p>
+        </div>
+
+        <!-- Isi Daftar Ceklis -->
+        <div id="checklistItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-5">
+            <!-- Di-render via JS -->
+        </div>
+
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+            <button type="button" id="resetChecklistBtn" class="px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-white border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer">
+                Reset
+            </button>
+            <button type="button" id="sendChecklistToAiBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-400 text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Evaluasi Kesiapan Bukti di Chat
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         MODAL INTERAKTIF 2: ALUR LANGKAH HUKUM (STEP-BY-STEP GUIDE)
+         ============================================================ -->
+    <div id="guideModal" class="fixed inset-0 bg-navy-950/70 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-500/40 text-gold-400 flex items-center justify-center">
+                        <i data-lucide="git-branch" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif font-bold text-base">Alur & Tahapan Langkah Hukum</h3>
+                        <p class="text-[11px] text-slate-300">Panduan visual prosedur penanganan perkara di Indonesia</p>
+                    </div>
+                </div>
+                <button id="closeGuideBtn" class="p-2 rounded-lg text-slate-300 hover:text-white hover:bg-navy-800 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tab Kategori Alur -->
+            <div class="px-5 pt-3 bg-slate-50 border-b border-slate-200 flex gap-2 overflow-x-auto">
+                <button type="button" data-guide-tab="pidana" class="guide-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-navy-900 text-navy-900 whitespace-nowrap cursor-pointer">Pidana (KUHAP)</button>
+                <button type="button" data-guide-tab="ite" class="guide-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 whitespace-nowrap cursor-pointer">Siber & UU ITE</button>
+                <button type="button" data-guide-tab="perdata" class="guide-tab-btn px-3 py-2 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-navy-900 whitespace-nowrap cursor-pointer">Perdata / Ketenagakerjaan</button>
+            </div>
+
+            <!-- Isi Alur Step-by-Step -->
+            <div id="guideContent" class="p-6 overflow-y-auto flex-1 space-y-4">
+                <!-- Di-render via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // KONFIGURASI DATA & STATE APLIKASI
+        // ============================================================
+        const apiKey = ""; // Disediakan otomatis oleh runtime Canvas untuk gemini-3-flash-preview
+        const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        const CATEGORIES = [
+            "Semua",
+            "Pidana Umum/KUHP",
+            "Acara Pidana/KUHAP",
+            "UU ITE",
+            "Tipikor",
+            "Perdata/Ketenagakerjaan"
+        ];
+
+        const FOCUS_REFERENCES = [
+            { id: "Umum", label: "Umum (Semua UU)", desc: "Seluruh peraturan perundang-undangan Indonesia yang relevan" },
+            { id: "KUHP", label: "KUHP", desc: "Kitab Undang-Undang Hukum Pidana (UU No. 1/2023 & KUHP lama)" },
+            { id: "KUHAP", label: "KUHAP", desc: "Kitab Undang-Undang Hukum Acara Pidana (UU No. 8/1981)" },
+            { id: "UU ITE", label: "UU ITE", desc: "UU Informasi dan Transaksi Elektronik (UU No. 1/2024 perubahan kedua)" },
+            { id: "UU Ketenagakerjaan", label: "UU Ketenagakerjaan", desc: "UU Ketenagakerjaan & UU Cipta Kerja klaster ketenagakerjaan" }
+        ];
+
+        const EXAMPLE_CASES = [
+            {
+                id: 1,
+                title: "Pencemaran Nama Baik di Media Sosial",
+                category: "UU ITE",
+                tags: ["Pasal 27A UU ITE", "Pasal 45 ayat (4)"],
+                summary: "Seorang mantan karyawan mengunggah tuduhan palsu bahwa pemilik kafe menipu gaji pegawai di akun Instagram publik hingga merusak reputasi usaha.",
+                chronology: "Saya seorang pemilik kafe. Mantan karyawan saya yang dipecat karena sering tidak masuk kerja tanpa kabar mengunggah video di Instagram dan TikTok yang menuduh saya 'makan uang gaji karyawan' dan 'menipu'. Video tersebut viral dan membuat omzet kafe turun drastis. Padahal seluruh gaji sudah saya transfer lunas disertai bukti resi. Bagaimana status hukum perbuatan tersebut menurut UU ITE dan KUHP, serta langkah hukum apa yang dapat saya tempuh?"
+            },
+            {
+                id: 2,
+                title: "Pencurian dengan Pemberatan (Bobol Rumah)",
+                category: "Pidana Umum/KUHP",
+                tags: ["Pasal 363 KUHP", "Pasal 477 KUHP Baru"],
+                summary: "Dua pelaku membobol gembok pagar dan mencongkel jendela rumah pada malam hari saat pemilik pergi, lalu mengambil motor dan laptop.",
+                chronology: "Rumah saudara saya dibobol pada pukul 02.00 dini hari saat keluarga sedang menginap di luar kota. Rekaman CCTV menunjukkan dua orang masuk dengan memanjat pagar, mencongkel jendela samping, dan membawa kabur satu unit sepeda motor serta dua buah laptop. Apa pasal yang menjerat para pelaku, ancaman pidananya, dan apa yang harus disiapkan saat melapor ke polisi?"
+            },
+            {
+                id: 3,
+                title: "Penangkapan Tanpa Surat Perintah",
+                category: "Acara Pidana/KUHAP",
+                tags: ["Pasal 18 KUHAP", "Pasal 77 KUHAP"],
+                summary: "Seseorang dibawa paksa dari rumahnya oleh oknum petugas tanpa menunjukkan surat tugas maupun surat perintah penangkapan dan bukan tertangkap tangan.",
+                chronology: "Adik saya dijemput paksa dari rumah oleh tiga orang yang mengaku penyidik tanpa menunjukkan surat perintah penangkapan maupun surat tugas, dan kejadian itu bukan kasus tertangkap tangan. Saat keluarga menanyakan alasan dan keberadaannya, tidak ada kejelasan hingga lebih dari 24 jam. Apakah prosedur tersebut sah menurut KUHAP dan upaya hukum apa (misalnya praperadilan) yang bisa diajukan keluarga?"
+            },
+            {
+                id: 4,
+                title: "Penggelapan Uang Perusahaan",
+                category: "Pidana Umum/KUHP",
+                tags: ["Pasal 374 KUHP", "Pasal 488 KUHP Baru"],
+                summary: "Seorang manajer keuangan memalsukan bukti pengeluaran selama 6 bulan dan mengalihkan dana perusahaan sebesar Rp180 juta ke rekening pribadi.",
+                chronology: "Perusahaan kami baru saja menyelesaikan audit internal dan menemukan bahwa manajer keuangan kami telah membuat nota fiktif selama 6 bulan terakhir. Total dana perusahaan yang dialihkan ke rekening pribadinya mencapai Rp180.000.000. Saat dipanggil klarifikasi, ia mengakui perbuatannya namun berjanji akan mencicil tanpa jaminan. Apa jeratan pasal penggelapan dalam jabatan untuk kasus ini?"
+            },
+            {
+                id: 5,
+                title: "Penipuan Jual Beli Online",
+                category: "UU ITE",
+                tags: ["Pasal 28 ayat (1) UU ITE", "Pasal 378 KUHP"],
+                summary: "Pembeli telah mentransfer Rp15 juta untuk pembelian laptop dari toko daring di media sosial, namun barang tidak pernah dikirim dan akun langsung memblokir.",
+                chronology: "Saya membeli laptop seharga Rp15.000.000 melalui akun media sosial yang menggunakan testimoni palsu. Setelah saya mentransfer uang secara penuh ke rekening atas nama pelaku, barang tidak kunjung dikirim, nomor resi yang diberikan fiktif, dan akhirnya nomor WhatsApp saya diblokir. Apakah kasus ini bisa dilaporkan dengan UU ITE dan KUHP sekaligus, serta apakah uang bisa kembali?"
+            },
+            {
+                id: 6,
+                title: "Dugaan Gratifikasi Pengadaan Proyek",
+                category: "Tipikor",
+                tags: ["Pasal 12B UU Tipikor", "UU No. 20/2001"],
+                summary: "Seorang pejabat pembuat komitmen menerima hadiah mobil dan fasilitas liburan dari vendor yang memenangkan tender pengadaan alat kesehatan daerah.",
+                chronology: "Dalam sebuah pengadaan alat kesehatan di dinas daerah, ditemukan indikasi bahwa Pejabat Pembuat Komitmen (PPK) menerima fasilitas liburan ke luar negeri dan uang terima kasih senilai Rp250 juta dari perusahaan vendor pemenang tender. Hadiah tersebut tidak dilaporkan ke KPK dalam 30 hari kerja. Bagaimana kualifikasi hukumnya menurut UU Pemberantasan Tindak Pidana Korupsi?"
+            },
+            {
+                id: 7,
+                title: "PHK Sepihak Tanpa Pesangon",
+                category: "Perdata/Ketenagakerjaan",
+                tags: ["Pasal 156 UU Ketenagakerjaan", "UU Cipta Kerja"],
+                summary: "Karyawan tetap yang telah bekerja 5 tahun diberhentikan mendadak lewat pesan WhatsApp tanpa surat peringatan maupun pembayaran uang pesangon.",
+                chronology: "Saya adalah karyawan tetap (PKWTT) di sebuah perusahaan swasta dengan masa kerja 5 tahun. Tiba-tiba saya diberhentikan oleh atasan melalui pesan WhatsApp tanpa ada Surat Peringatan (SP) sebelumnya, tanpa alasan pelanggaran yang jelas, dan perusahaan menolak membayar uang pesangon serta uang penghargaan masa kerja. Apa hak-hak saya dan bagaimana prosedur penyelesaian perselisihan hubungan industrialnya?"
+            },
+            {
+                id: 8,
+                title: "Wanprestasi Kontrak Kerja Sama",
+                category: "Perdata/Ketenagakerjaan",
+                tags: ["Pasal 1243 KUHPerdata", "Somasi"],
+                summary: "Pihak kontraktor gagal menyelesaikan pembangunan ruko melewati tenggat waktu 4 bulan dari perjanjian tertulis meski pembayaran termin sudah lunas.",
+                chronology: "Saya mengikat perjanjian kerja sama tertulis dengan seorang kontraktor untuk merenovasi ruko dengan nilai kontrak Rp400 juta dan target selesai 4 bulan. Saya sudah melunasi 90% pembayaran sesuai termin, tetapi hingga bulan ke-8 progres pekerjaan baru 40% dan kontraktor sulit dihubungi. Apakah ini masuk ranah perdata (wanprestasi) atau bisa dipidanakan, serta bagaimana langkah somasinya?"
+            }
+        ];
+
+        // State Aplikasi
+        let selectedCategory = "Semua";
+        let caseSearchQuery = "";
+        let selectedFocus = "Umum";
+        let conversationHistory = [];
+        let isGenerating = false;
+        let isRecording = false;
+        let recognition = null;
+        let activeSpeechBtn = null;
+
+        // Data Ceklis Unsur & Bukti (Pasal 184 KUHAP)
+        const CHECKLIST_GROUPS = [
+            {
+                title: "Alat Bukti Sah (Pasal 184 ayat 1 KUHAP)",
+                items: [
+                    { id: "bukti_saksi", label: "Keterangan Saksi", desc: "Orang yang melihat, mendengar, atau mengalami langsung peristiwa." },
+                    { id: "bukti_ahli", label: "Keterangan Ahli", desc: "Pendapat ahli (misal: forensik digital, dokter/visum, akuntan)." },
+                    { id: "bukti_surat", label: "Surat / Dokumen", desc: "Kontrak, bukti transfer, akta, tangkapan layar terverifikasi, surat resmi." },
+                    { id: "bukti_petunjuk", label: "Petunjuk", desc: "Rekaman CCTV, riwayat lokasi, kesesuaian antara fakta & bukti lain." },
+                    { id: "bukti_terdakwa", label: "Keterangan Terdakwa / Terlapor", desc: "Pengakuan atau klarifikasi tertulis/rekaman dari pihak terlapor." }
+                ]
+            },
+            {
+                title: "Unsur Krusial & Administrasi Perkara",
+                items: [
+                    { id: "unsur_kronologi", label: "Kronologi Lengkap (5W+1H)", desc: "Urutan waktu, tempat, pelaku, dan cara kejadian secara jelas." },
+                    { id: "unsur_identitas", label: "Identitas Pelaku / Tergugat", desc: "Nama lengkap, akun media sosial, nomor rekening, atau alamat." },
+                    { id: "unsur_kerugian", label: "Bukti Kerugian Nyata", desc: "Rincian nilai kerugian materiil atau dampak immateriil." }
+                ]
+            }
+        ];
+
+        const checkedItemsState = {};
+
+        // Data Alur Langkah Hukum
+        const LEGAL_GUIDES = {
+            pidana: [
+                { step: "1", title: "Laporan / Pengaduan Polisi", desc: "Membuat Laporan Polisi (LP) di SPKT (Polsek/Polres/Polda) dengan membawa identitas & bukti awal untuk mendapatkan STPL.", ref: "Pasal 108 KUHAP" },
+                { step: "2", title: "Tahap Penyelidikan", desc: "Penyelidik mencari dan menemukan apakah suatu peristiwa benar merupakan tindak pidana (menerbitkan SP2HP).", ref: "Pasal 1 angka 5 KUHAP" },
+                { step: "3", title: "Tahap Penyidikan", desc: "Penyidik mengumpulkan minimal 2 alat bukti yang sah guna membuat terang tindak pidana dan menetapkan tersangka.", ref: "Pasal 1 angka 2 & 184 KUHAP" },
+                { step: "4", title: "Penuntutan (Kejaksaan)", desc: "Jaksa Penuntut Umum meneliti berkas (P-21), menerima pelimpahan tersangka & barang bukti, lalu menyusun dakwaan.", ref: "Pasal 137 KUHAP" },
+                { step: "5", title: "Persidangan & Putusan", desc: "Pemeriksaan alat bukti, pembelaan (pledoi), dan putusan majelis hakim di Pengadilan Negeri.", ref: "Pasal 183 KUHAP" }
+            ],
+            ite: [
+                { step: "1", title: "Preservasi Bukti Digital", desc: "Simpan tangkapan layar utuh (beserta URL/timestamp), tautan akun, bukti transfer, dan rekaman percakapan asli tanpa diedit.", ref: "Pasal 5 UU ITE" },
+                { step: "2", title: "Somasi / Teguran (Opsional)", desc: "Pada kasus pencemaran nama baik (delik aduan), pertimbangkan somasi atau ruang hak jawab sebelum melapor.", ref: "Pasal 27A UU ITE" },
+                { step: "3", title: "Pengaduan ke Polisi / Patroli Siber", desc: "Korban langsung (untuk delik aduan) membuat laporan ke unit Siber Polri disertai bukti elektronik.", ref: "Pasal 45 ayat (4) UU ITE" },
+                { step: "4", title: "Upaya Restorative Justice", desc: "Pelaku meminta maaf dan menghapus konten sesuai pedoman SKB UU ITE atau Peraturan Kepolisian.", ref: "Perpol No. 8/2021" }
+            ],
+            perdata: [
+                { step: "1", title: "Musyawarah / Bipartit", desc: "Lakukan perundingan tertulis secara kekeluargaan untuk mencari titik temu (atau Bipartit maksimal 30 hari kerja untuk PHK).", ref: "UU PPHI No. 2/2004" },
+                { step: "2", title: "Somasi / Peringatan Resmi", desc: "Kirimkan surat peringatan tertulis (Somasi I, II, III) guna menyatakan kelalaian wanprestasi secara hukum.", ref: "Pasal 1238 KUHPerdata" },
+                { step: "3", title: "Mediasi / Tripartit", desc: "Libatkan mediator independen di Disnaker (ketenagakerjaan) atau mediasi Pengadilan guna mencapai kesepakatan bersama.", ref: "Perma No. 1/2016" },
+                { step: "4", title: "Gugatan Pengadilan (PN / PHI)", desc: "Jika gagal damai, ajukan gugatan wanprestasi ke Pengadilan Negeri atau gugatan ke Pengadilan Hubungan Industrial.", ref: "HIR / RBg" }
+            ]
+        };
+
+        // Referensi Elemen DOM
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const openSidebarBtn = document.getElementById('openSidebarBtn');
+        const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+        const caseSearchInput = document.getElementById('caseSearchInput');
+        const clearCaseSearchBtn = document.getElementById('clearCaseSearchBtn');
+        const categoryFiltersEl = document.getElementById('categoryFilters');
+        const casesContainerEl = document.getElementById('casesContainer');
+        const caseCountBadgeEl = document.getElementById('caseCountBadge');
+        const focusChipsEl = document.getElementById('focusChips');
+        const chatMessagesEl = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+        const micBtn = document.getElementById('micBtn');
+        const micIcon = document.getElementById('micIcon');
+        const micStatusBar = document.getElementById('micStatusBar');
+        const stopMicQuickBtn = document.getElementById('stopMicQuickBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const newChatBtn = document.getElementById('newChatBtn');
+        const toastEl = document.getElementById('toast');
+        const toastMessageEl = document.getElementById('toastMessage');
+
+        // Referensi Drawer Ceklis & Modal Alur
+        const openChecklistBtn = document.getElementById('openChecklistBtn');
+        const closeChecklistBtn = document.getElementById('closeChecklistBtn');
+        const checklistDrawer = document.getElementById('checklistDrawer');
+        const checklistOverlay = document.getElementById('checklistOverlay');
+        const checklistItemsContainer = document.getElementById('checklistItemsContainer');
+        const checklistProgressBar = document.getElementById('checklistProgressBar');
+        const checklistPercent = document.getElementById('checklistPercent');
+        const headerChecklistBadge = document.getElementById('headerChecklistBadge');
+        const checklistStatusText = document.getElementById('checklistStatusText');
+        const resetChecklistBtn = document.getElementById('resetChecklistBtn');
+        const sendChecklistToAiBtn = document.getElementById('sendChecklistToAiBtn');
+
+        const openGuideBtn = document.getElementById('openGuideBtn');
+        const closeGuideBtn = document.getElementById('closeGuideBtn');
+        const guideModal = document.getElementById('guideModal');
+        const guideContent = document.getElementById('guideContent');
+
+        // ============================================================
+        // FUNGSI UTILITAS UI
+        // ============================================================
+        function toggleSidebar(show) {
+            if (show) {
+                sidebar.classList.remove('-translate-x-full');
+                sidebarOverlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+            }
+        }
+
+        function showToast(message) {
+            toastMessageEl.textContent = message;
+            toastEl.classList.remove('opacity-0', 'pointer-events-none');
+            toastEl.classList.add('opacity-100');
+            setTimeout(() => {
+                toastEl.classList.add('opacity-0', 'pointer-events-none');
+                toastEl.classList.remove('opacity-100');
+            }, 2500);
+        }
+
+        function copyTextToClipboard(text) {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Analisis berhasil disalin ke clipboard');
+            } catch (err) {
+                showToast('Gagal menyalin teks');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function scrollToBottom() {
+            chatMessagesEl.scrollTo({
+                top: chatMessagesEl.scrollHeight,
+                behavior: 'smooth'
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================================
+        // RENDER PANEL CONTOH KASUS & FILTER
+        // ============================================================
+        function renderCategoryFilters() {
+            categoryFiltersEl.innerHTML = CATEGORIES.map(cat => {
+                const isActive = cat === selectedCategory;
+                return `
+                    <button 
+                        type="button"
+                        data-category="${cat}"
+                        class="category-chip text-[11px] font-medium px-2.5 py-1 rounded-full border transition-all cursor-pointer ${
+                            isActive 
+                                ? 'bg-gold-500 text-navy-950 border-gold-400 shadow-xs font-semibold' 
+                                : 'bg-navy-800/80 text-slate-300 border-navy-700 hover:bg-navy-700 hover:text-white'
+                        }"
+                    >
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.category-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedCategory = btn.getAttribute('data-category');
+                    renderCategoryFilters();
+                    renderCases();
+                });
+            });
+        }
+
+        function renderCases() {
+            const query = caseSearchQuery.trim().toLowerCase();
+            const filtered = EXAMPLE_CASES.filter(c => {
+                const matchCategory = selectedCategory === "Semua" || c.category === selectedCategory;
+                const matchSearch = !query ||
+                    c.title.toLowerCase().includes(query) ||
+                    c.summary.toLowerCase().includes(query) ||
+                    c.category.toLowerCase().includes(query) ||
+                    c.tags.some(t => t.toLowerCase().includes(query));
+                return matchCategory && matchSearch;
+            });
+
+            caseCountBadgeEl.textContent = `${filtered.length} Kasus`;
+            clearCaseSearchBtn.classList.toggle('hidden', !caseSearchQuery);
+
+            if (filtered.length === 0) {
+                casesContainerEl.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs">
+                        Tidak ada contoh kasus yang cocok dengan pencarian Anda.
+                    </div>
+                `;
+                return;
+            }
+
+            casesContainerEl.innerHTML = filtered.map(c => `
+                <article class="bg-navy-800/70 hover:bg-navy-800 border border-navy-700/80 hover:border-gold-500/40 rounded-xl p-4 transition-all group shadow-sm">
+                    <div class="flex items-start justify-between gap-2 mb-1.5">
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-gold-400 bg-gold-500/10 px-2 py-0.5 rounded-md border border-gold-500/20">
+                            ${c.category}
+                        </span>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white group-hover:text-gold-300 transition-colors mb-1.5 leading-snug">
+                        ${c.title}
+                    </h3>
+                    <p class="text-xs text-slate-300/90 leading-relaxed mb-3">
+                        ${c.summary}
+                    </p>
+                    <div class="flex flex-wrap gap-1.5 mb-3.5">
+                        ${c.tags.map(tag => `
+                            <span class="text-[10px] bg-navy-950/60 text-slate-300 px-2 py-0.5 rounded border border-navy-700 font-mono">
+                                ${tag}
+                            </span>
+                        `).join('')}
+                    </div>
+                    <button 
+                        type="button"
+                        data-case-id="${c.id}"
+                        class="analyze-case-btn w-full py-2 px-3 rounded-lg bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                    >
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        Analisis Kasus Ini
+                    </button>
+                </article>
+            `).join('');
+
+            lucide.createIcons();
+
+            document.querySelectorAll('.analyze-case-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const caseId = parseInt(btn.getAttribute('data-case-id'), 10);
+                    const caseItem = EXAMPLE_CASES.find(item => item.id === caseId);
+                    if (caseItem) {
+                        triggerCaseAnalysis(caseItem);
+                    }
+                });
+            });
+        }
+
+        function triggerCaseAnalysis(caseItem) {
+            // Sesuaikan fokus referensi otomatis bila relevan
+            if (caseItem.category === "UU ITE") selectedFocus = "UU ITE";
+            else if (caseItem.category === "Pidana Umum/KUHP") selectedFocus = "KUHP";
+            else if (caseItem.category === "Acara Pidana/KUHAP") selectedFocus = "KUHAP";
+            else if (caseItem.category === "Perdata/Ketenagakerjaan") selectedFocus = "UU Ketenagakerjaan";
+            else selectedFocus = "Umum";
+            renderFocusChips();
+
+            // Tutup sidebar di mobile
+            toggleSidebar(false);
+
+            // Masukkan kronologi ke kolom chat dan langsung kirim
+            const promptText = `**[Contoh Kasus: ${caseItem.title}]**\n\n${caseItem.chronology}`;
+            userInput.value = caseItem.chronology;
+            sendMessage(promptText);
+        }
+
+        // ============================================================
+        // RENDER FOKUS REFERENSI
+        // ============================================================
+        function renderFocusChips() {
+            focusChipsEl.innerHTML = FOCUS_REFERENCES.map(ref => {
+                const isActive = ref.id === selectedFocus;
+                return `
+                    <button 
+                        type="button"
+                        data-focus="${ref.id}"
+                        title="${ref.desc}"
+                        class="focus-chip text-xs font-medium px-3 py-1 rounded-full border transition-all cursor-pointer whitespace-nowrap ${
+                            isActive 
+                                ? 'bg-navy-900 text-gold-400 border-navy-900 shadow-xs' 
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-navy-700 hover:text-navy-900'
+                        }"
+                    >
+                        ${ref.label}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.focus-chip').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedFocus = btn.getAttribute('data-focus');
+                    renderFocusChips();
+                });
+            });
+        }
+
+        // ============================================================
+        // RENDER PESAN & WELCOME SCREEN
+        // ============================================================
+        function renderWelcomeScreen() {
+            chatMessagesEl.innerHTML = `
+                <div class="max-w-3xl mx-auto py-4 sm:py-8">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 p-6 sm:p-8 text-white relative overflow-hidden">
+                            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 shadow-lg shrink-0">
+                                    <i data-lucide="scale" class="w-7 h-7 stroke-[2.2]"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-serif text-xl sm:text-2xl font-bold tracking-tight">
+                                        Selamat Datang di <span class="text-gold-400">Deris AI</span>
+                                    </h2>
+                                    <p class="text-slate-300 text-sm mt-1">
+                                        Asisten AI Ahli Hukum Indonesia yang siap menganalisis permasalahan hukum Anda secara objektif dan terstruktur berdasarkan <strong class="text-white">KUHP, KUHAP, dan UU RI</strong>.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-6 sm:p-8">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Struktur Analisis Hukum AI</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                    <div class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">A</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-navy-900">Dasar Hukum</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Rujukan pasal KUHP, KUHAP, atau UU RI terkait.</p>
+                                    </div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                    <div class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">B</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-navy-900">Unsur-Unsur Krusial</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Unsur objektif/subjektif & syarat pembuktian pasal.</p>
+                                    </div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                    <div class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">C</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-navy-900">Analisis & Ancaman</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Penerapan pasal pada kasus serta sanksi hukum.</p>
+                                    </div>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
+                                    <div class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-bold shrink-0">D</div>
+                                    <div>
+                                        <p class="text-xs font-bold text-navy-900">Solusi & Langkah Konkret</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Strategi litigasi, non-litigasi & alat bukti.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                                <p class="text-xs text-slate-500">
+                                    Pilih salah satu kasus di panel <strong class="text-navy-900">Contoh Kasus</strong> atau ketik pertanyaan Anda di bawah.
+                                </p>
+                                <button type="button" onclick="toggleSidebar(true)" class="lg:hidden text-xs font-semibold text-navy-900 bg-gold-400/20 border border-gold-500/40 px-3 py-1.5 rounded-lg">
+                                    Lihat Contoh Kasus
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">Deris AI sedang menganalisis dasar hukum & pasal terkait...</span>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function appendUserMessage(text) {
+            const formattedText = marked.parse(text);
+            const msgEl = document.createElement('div');
+            msgEl.className = 'max-w-4xl mx-auto flex justify-end';
+            msgEl.innerHTML = `
+                <div class="max-w-[85%] sm:max-w-[75%] bg-navy-900 text-white rounded-2xl rounded-tr-sm px-4 sm:px-5 py-3.5 shadow-sm text-sm leading-relaxed">
+                    <div class="text-[10px] font-semibold text-gold-400 uppercase tracking-wider mb-1 flex items-center justify-end gap-1">
+                        <span>Anda • Fokus: ${selectedFocus}</span>
+                    </div>
+                    <div class="[&>p]:mb-1.5 [&>p:last-child]:mb-0">${formattedText}</div>
+                </div>
+            `;
+            chatMessagesEl.appendChild(msgEl);
+            scrollToBottom();
+        }
+
+        function appendLoadingIndicator() {
+            const loadingEl = document.createElement('div');
+            loadingEl.id = 'loadingBubble';
+            loadingEl.className = 'max-w-4xl mx-auto flex items-start gap-3';
+            loadingEl.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm flex items-center gap-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-gold-500 typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-gold-500 typing-dot"></span>
+                        <span class="w-2 h-2 rounded-full bg-gold-500 typing-dot"></span>
+                    </div>
+                    <span class="text-xs font-medium text-slate-500">LexNusantara AI sedang menganalisis dasar hukum & pasal terkait...</span>
+                </div>
+            `;
+            chatMessagesEl.appendChild(loadingEl);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        function removeLoadingIndicator() {
+            const el = document.getElementById('loadingBubble');
+            if (el) el.remove();
+        }
+
+        function appendAiMessage(markdownText) {
+            const renderedHtml = marked.parse(markdownText);
+            const msgId = `ai-msg-${Date.now()}`;
+            const msgEl = document.createElement('div');
+            msgEl.className = 'max-w-4xl mx-auto flex items-start gap-3';
+            msgEl.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0 shadow-sm mt-0.5 border border-gold-500/30">
+                    <i data-lucide="scale" class="w-4 h-4"></i>
+                </div>
+                <div class="flex-1 min-w-0 bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-5 py-4 shadow-sm">
+                    <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-navy-900 font-serif">Deris AI</span>
+                            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                                Analisis Hukum (${selectedFocus})
+                            </span>
+                        </div>
+                        <button 
+                            type="button"
+                            id="copy-${msgId}"
+                            class="text-slate-400 hover:text-navy-900 p-1 rounded-md hover:bg-slate-100 transition-colors flex items-center gap-1 text-[11px] cursor-pointer"
+                            title="Salin hasil analisis"
+                        >
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Salin</span>
+                        </button>
+                    </div>
+                    <div class="prose-legal text-sm">
+                        ${renderedHtml}
+                    </div>
+                    <!-- Tombol Aksi Cepat di bawah setiap balasan AI -->
+                    <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+                        <button 
+                            type="button"
+                            id="tts-${msgId}"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 transition-colors cursor-pointer"
+                            title="Bacakan analisis dengan suara (Bahasa Indonesia)"
+                        >
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                            <span>Bacakan</span>
+                        </button>
+                        <button 
+                            type="button"
+                            id="unsur-${msgId}"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition-colors cursor-pointer"
+                        >
+                            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-gold-600"></i>
+                            <span>Bedah Unsur</span>
+                        </button>
+                        <button 
+                            type="button"
+                            id="solusi-${msgId}"
+                            class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-400 transition-colors cursor-pointer"
+                        >
+                            <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                            <span>Solusi Lanjutan</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            chatMessagesEl.appendChild(msgEl);
+            lucide.createIcons();
+
+            document.getElementById(`copy-${msgId}`).addEventListener('click', () => {
+                copyTextToClipboard(markdownText);
+            });
+
+            document.getElementById(`tts-${msgId}`).addEventListener('click', function () {
+                speakAnalysis(markdownText, this);
+            });
+
+            document.getElementById(`unsur-${msgId}`).addEventListener('click', () => {
+                sendMessage("Tolong bedah lebih dalam **unsur-unsur objektif dan subjektif** dari pasal yang disebutkan di atas, serta syarat pembuktian apa saja yang wajib terpenuhi agar pelanggaran tersebut dapat dibuktikan secara sah.");
+            });
+
+            document.getElementById(`solusi-${msgId}`).addEventListener('click', () => {
+                sendMessage("Berikan **solusi lanjutan yang lebih konkret dan taktis** untuk kasus ini, meliputi perbandingan jalur litigasi vs non-litigasi (restorative justice/mediasi), contoh poin surat somasi atau laporan polisi, serta mitigasi risikonya.");
+            });
+
+            scrollToBottom();
+        }
+
+        // ============================================================
+        // TEXT-TO-SPEECH (BACAKAN ANALISIS)
+        // ============================================================
+        function speakAnalysis(rawMarkdown, btnEl) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser Anda tidak mendukung fitur pembacaan suara.');
+                return;
+            }
+
+            if (window.speechSynthesis.speaking && activeSpeechBtn === btnEl) {
+                window.speechSynthesis.cancel();
+                btnEl.querySelector('span').textContent = 'Bacakan';
+                activeSpeechBtn = null;
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            if (activeSpeechBtn) {
+                activeSpeechBtn.querySelector('span').textContent = 'Bacakan';
+            }
+
+            // Bersihkan simbol markdown agar dibacakan dengan natural
+            const cleanText = rawMarkdown
+                .replace(/[#*_>`~]/g, '')
+                .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+                .replace(/\n+/g, '. ');
+
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = 'id-ID';
+            utterance.rate = 1.0;
+
+            utterance.onstart = () => {
+                activeSpeechBtn = btnEl;
+                btnEl.querySelector('span').textContent = 'Hentikan';
+            };
+            utterance.onend = () => {
+                btnEl.querySelector('span').textContent = 'Bacakan';
+                if (activeSpeechBtn === btnEl) activeSpeechBtn = null;
+            };
+            utterance.onerror = () => {
+                btnEl.querySelector('span').textContent = 'Bacakan';
+                if (activeSpeechBtn === btnEl) activeSpeechBtn = null;
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // ============================================================
+        // VOICE-TO-TEXT / SPEECH RECOGNITION (TOMBOL MIKROFON)
+        // ============================================================
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                return null;
+            }
+
+            const rec = new SpeechRecognition();
+            rec.lang = 'id-ID';
+            rec.continuous = true;
+            rec.interimResults = true;
+
+            rec.onstart = () => {
+                isRecording = true;
+                micBtn.classList.remove('bg-slate-200', 'hover:bg-slate-300', 'text-navy-900');
+                micBtn.classList.add('bg-red-600', 'hover:bg-red-700', 'text-white', 'mic-recording');
+                micStatusBar.classList.remove('hidden');
+            };
+
+            rec.onresult = (event) => {
+                let finalTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript + ' ';
+                    }
+                }
+                if (finalTranscript) {
+                    const current = userInput.value.trim();
+                    userInput.value = current ? `${current} ${finalTranscript.trim()}` : finalTranscript.trim();
+                    userInput.dispatchEvent(new Event('input'));
+                }
+            };
+
+            rec.onerror = (event) => {
+                stopRecording();
+                if (event.error === 'not-allowed') {
+                    showToast('Izin mikrofon ditolak. Aktifkan izin mikrofon di browser Anda.');
+                } else if (event.error === 'no-speech') {
+                    showToast('Tidak ada suara terdeteksi. Silakan coba lagi.');
+                } else {
+                    showToast('Kendala mikrofon: ' + event.error);
+                }
+            };
+
+            rec.onend = () => {
+                stopRecording();
+            };
+
+            return rec;
+        }
+
+        function stopRecording() {
+            isRecording = false;
+            micBtn.classList.add('bg-slate-200', 'hover:bg-slate-300', 'text-navy-900');
+            micBtn.classList.remove('bg-red-600', 'hover:bg-red-700', 'text-white', 'mic-recording');
+            micStatusBar.classList.add('hidden');
+            if (recognition) {
+                try { recognition.stop(); } catch (_) {}
+            }
+        }
+
+        function toggleMicrophone() {
+            if (isRecording) {
+                stopRecording();
+                return;
+            }
+            if (!recognition) {
+                recognition = initSpeechRecognition();
+            }
+            if (!recognition) {
+                showToast('Browser Anda belum mendukung input suara (gunakan Chrome/Edge).');
+                return;
+            }
+            try {
+                recognition.start();
+            } catch (err) {
+                stopRecording();
+            }
+        }
+
+        // ============================================================
+        // PANEL INTERAKTIF: CEKLIS UNSUR & ALAT BUKTI
+        // ============================================================
+        function toggleChecklistDrawer(show) {
+            if (show) {
+                checklistDrawer.classList.remove('translate-x-full');
+                checklistOverlay.classList.remove('hidden');
+            } else {
+                checklistDrawer.classList.add('translate-x-full');
+                checklistOverlay.classList.add('hidden');
+            }
+        }
+
+        function renderChecklist() {
+            checklistItemsContainer.innerHTML = CHECKLIST_GROUPS.map(group => `
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-navy-900 mb-2.5 flex items-center gap-1.5">
+                        <span class="w-1.5 h-3.5 rounded-full bg-gold-500"></span>
+                        ${group.title}
+                    </h4>
+                    <div class="space-y-2">
+                        ${group.items.map(item => {
+                            const isChecked = !!checkedItemsState[item.id];
+                            return `
+                                <label class="flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-all ${isChecked ? 'bg-amber-50/70 border-gold-500/60' : 'bg-white border-slate-200 hover:border-slate-300'}">
+                                    <input type="checkbox" data-check-id="${item.id}" ${isChecked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-navy-900 rounded cursor-pointer">
+                                    <div class="text-xs">
+                                        <span class="font-semibold text-navy-900 block">${item.label}</span>
+                                        <span class="text-slate-500 text-[11px] leading-snug block mt-0.5">${item.desc}</span>
+                                    </div>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            checklistItemsContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    checkedItemsState[e.target.getAttribute('data-check-id')] = e.target.checked;
+                    updateChecklistProgress();
+                    renderChecklist();
+                });
+            });
+
+            updateChecklistProgress();
+        }
+
+        function updateChecklistProgress() {
+            const allItems = CHECKLIST_GROUPS.flatMap(g => g.items);
+            const checkedCount = allItems.filter(i => checkedItemsState[i.id]).length;
+            const percent = Math.round((checkedCount / allItems.length) * 100);
+
+            checklistPercent.textContent = `${percent}%`;
+            headerChecklistBadge.textContent = `${percent}%`;
+            checklistProgressBar.style.width = `${percent}%`;
+
+            const buktiSahCount = CHECKLIST_GROUPS[0].items.filter(i => checkedItemsState[i.id]).length;
+            if (buktiSahCount >= 2 && percent >= 60) {
+                checklistStatusText.innerHTML = `<span class="text-emerald-700 font-semibold">Sangat Kuat:</span> Anda memiliki ${buktiSahCount} alat bukti sah Pasal 184 KUHAP. Siap untuk evaluasi atau pelaporan.`;
+            } else if (buktiSahCount >= 2) {
+                checklistStatusText.innerHTML = `<span class="text-amber-700 font-semibold">Cukup Kuat:</span> Syarat minimal 2 alat bukti terpenuhi (${buktiSahCount} alat bukti). Lengkapi unsur administrasi.`;
+            } else {
+                checklistStatusText.textContent = `Tercatat ${buktiSahCount} alat bukti sah. Minimal 2 alat bukti diperlukan untuk proses pidana (Pasal 183 KUHAP).`;
+            }
+        }
+
+        // ============================================================
+        // MODAL INTERAKTIF: ALUR LANGKAH HUKUM
+        // ============================================================
+        function renderGuideTab(tabKey) {
+            document.querySelectorAll('.guide-tab-btn').forEach(btn => {
+                const active = btn.getAttribute('data-guide-tab') === tabKey;
+                btn.classList.toggle('border-navy-900', active);
+                btn.classList.toggle('text-navy-900', active);
+                btn.classList.toggle('border-transparent', !active);
+                btn.classList.toggle('text-slate-500', !active);
+            });
+
+            const steps = LEGAL_GUIDES[tabKey] || [];
+            guideContent.innerHTML = `
+                <div class="relative border-l-2 border-gold-400/60 ml-4 pl-6 space-y-5">
+                    ${steps.map(s => `
+                        <div class="relative">
+                            <span class="absolute -left-[37px] top-0 w-7 h-7 rounded-full bg-navy-900 text-gold-400 text-xs font-bold flex items-center justify-center border-2 border-white shadow-sm">${s.step}</span>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                    <h4 class="text-sm font-bold text-navy-900">${s.title}</h4>
+                                    <span class="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-600">${s.ref}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 leading-relaxed">${s.desc}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function appendErrorMessage(errorText) {
+            const msgEl = document.createElement('div');
+            msgEl.className = 'max-w-4xl mx-auto flex items-start gap-3';
+            msgEl.innerHTML = `
+                <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm mt-0.5">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                </div>
+                <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl rounded-tl-sm px-5 py-3.5 shadow-sm text-xs leading-relaxed">
+                    <strong class="block mb-1">Terjadi kendala saat menganalisis:</strong>
+                    ${escapeHtml(errorText)}
+                </div>
+            `;
+            chatMessagesEl.appendChild(msgEl);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        // ============================================================
+        // INTEGRASI GEMINI API DENGAN EXPONENTIAL BACKOFF
+        // ============================================================
+        function buildSystemInstruction(focus) {
+            const focusInfo = FOCUS_REFERENCES.find(f => f.id === focus) || FOCUS_REFERENCES[0];
+            return `Anda adalah "Deris AI", seorang Asisten Ahli Hukum Indonesia yang sangat kompeten, objektif, dan profesional. Anda menguasai secara mendalam KUHP (baik KUHP lama WvS maupun UU No. 1 Tahun 2023 tentang KUHP Nasional), KUHAP (UU No. 8 Tahun 1981), KUHPerdata, UU ITE (UU No. 1 Tahun 2024 perubahan kedua), UU Tipikor, dan UU Ketenagakerjaan/Cipta Kerja.
+
+Fokus Referensi Hukum saat ini adalah: **${focusInfo.label}** (${focusInfo.desc}). Prioritaskan analisis berdasarkan fokus ini, namun tetap sebutkan aturan hukum lain jika saling berkaitan.
+
+WAJIB menjawab setiap pertanyaan kasus atau konsultasi hukum dalam Bahasa Indonesia yang formal, jelas, dan mudah dipahami dengan struktur Markdown persis seperti berikut:
+
+### (a) Dasar Hukum
+Sebutkan pasal dan undang-undang RI yang relevan. Gunakan format kutipan (\`>\`) untuk menyoroti bunyi inti atau pokok pasal.
+
+### (b) Unsur-Unsur yang Harus Diperhatikan
+Rinci unsur objektif maupun subjektif dari pasal tersebut, syarat pembuktian (termasuk minimal 2 alat bukti sesuai Pasal 183–184 KUHAP jika relevan), serta poin krusial yang menentukan terpenuhi atau tidaknya pelanggaran.
+
+### (c) Analisis Hukum
+Bedah dan terapkan unsur-unsur hukum di atas terhadap fakta dan kronologi yang disampaikan pengguna.
+
+### (d) Ancaman Pidana atau Konsekuensi Hukum
+Sebutkan ancaman pidana penjara/denda maksimal atau akibat hukum perdata/administratif secara spesifik.
+
+### (e) Solusi & Langkah Hukum Konkret
+Berikan strategi penyelesaian yang jelas, baik jalur **non-litigasi** (mediasi, somasi, restorative justice) maupun **litigasi** (pelaporan ke kepolisian/instansi berwenang, praperadilan, gugatan pengadilan), beserta daftar bukti penting yang harus disiapkan.
+
+Di akhir jawaban, tambahkan satu kalimat pengingat singkat bahwa jawaban ini bersifat edukatif dan menyarankan konsultasi langsung dengan advokat berlisensi untuk penanganan perkara resmi.`;
+        }
+
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let i = 0; i <= maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.status === 429 || response.status >= 500) {
+                        if (i === maxRetries) throw new Error(`Layanan sibuk (HTTP ${response.status}). Silakan coba lagi sebentar lagi.`);
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    if (!response.ok) {
+                        throw new Error(`Permintaan gagal dengan status HTTP ${response.status}.`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (i === maxRetries) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        async function sendMessage(overrideText = null) {
+            if (isGenerating) return;
+            const rawText = overrideText !== null ? overrideText : userInput.value.trim();
+            if (!rawText) return;
+
+            // Hapus welcome screen pada pesan pertama
+            if (conversationHistory.length === 0) {
+                chatMessagesEl.innerHTML = '';
+            }
+
+            // Reset input
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            // Render pesan user
+            appendUserMessage(rawText);
+
+            // Tambahkan ke riwayat percakapan
+            conversationHistory.push({
+                role: 'user',
+                parts: [{ text: rawText }]
+            });
+
+            isGenerating = true;
+            sendBtn.disabled = true;
+            appendLoadingIndicator();
+
+            try {
+                const payload = {
+                    contents: conversationHistory,
+                    systemInstruction: {
+                        parts: [{ text: buildSystemInstruction(selectedFocus) }]
+                    },
+                    generationConfig: {
+                        temperature: 0.4,
+                        maxOutputTokens: 2048
+                    }
+                };
+
+                const result = await fetchWithBackoff(GEMINI_API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!replyText) {
+                    throw new Error("Respons dari AI kosong atau tidak dapat diproses.");
+                }
+
+                removeLoadingIndicator();
+                appendAiMessage(replyText);
+
+                conversationHistory.push({
+                    role: 'model',
+                    parts: [{ text: replyText }]
+                });
+
+            } catch (error) {
+                removeLoadingIndicator();
+                appendErrorMessage(error.message || "Gagal menghubungi server AI. Periksa koneksi Anda dan coba lagi.");
+                // Hapus pesan user terakhir dari history jika gagal agar percakapan tetap sinkron
+                conversationHistory.pop();
+            } finally {
+                isGenerating = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // ============================================================
+        // EVENT LISTENERS & INISIALISASI
+        // ============================================================
+        openSidebarBtn.addEventListener('click', () => toggleSidebar(true));
+        closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
+        sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+        caseSearchInput.addEventListener('input', (e) => {
+            caseSearchQuery = e.target.value;
+            renderCases();
+        });
+        clearCaseSearchBtn.addEventListener('click', () => {
+            caseSearchQuery = '';
+            caseSearchInput.value = '';
+            renderCases();
+        });
+
+        micBtn.addEventListener('click', toggleMicrophone);
+        stopMicQuickBtn.addEventListener('click', stopRecording);
+
+        openChecklistBtn.addEventListener('click', () => toggleChecklistDrawer(true));
+        closeChecklistBtn.addEventListener('click', () => toggleChecklistDrawer(false));
+        checklistOverlay.addEventListener('click', () => toggleChecklistDrawer(false));
+
+        resetChecklistBtn.addEventListener('click', () => {
+            Object.keys(checkedItemsState).forEach(k => delete checkedItemsState[k]);
+            renderChecklist();
+            showToast('Ceklis bukti berhasil direset');
+        });
+
+        sendChecklistToAiBtn.addEventListener('click', () => {
+            const owned = [];
+            const missing = [];
+            CHECKLIST_GROUPS.forEach(g => g.items.forEach(i => {
+                if (checkedItemsState[i.id]) owned.push(i.label);
+                else missing.push(i.label);
+            }));
+            toggleChecklistDrawer(false);
+            sendMessage(`Saya ingin mengevaluasi kesiapan alat bukti & unsur perkara saya:\n- **Sudah dimiliki:** ${owned.length ? owned.join(', ') : 'Belum ada'}\n- **Belum dimiliki:** ${missing.length ? missing.join(', ') : 'Semua sudah lengkap'}\n\nMohon analisis kekuatan pembuktian saya saat ini menurut Pasal 183–184 KUHAP serta solusi untuk melengkapi bukti yang kurang.`);
+        });
+
+        openGuideBtn.addEventListener('click', () => {
+            guideModal.classList.remove('hidden');
+            renderGuideTab('pidana');
+        });
+        closeGuideBtn.addEventListener('click', () => guideModal.classList.add('hidden'));
+        guideModal.addEventListener('click', (e) => {
+            if (e.target === guideModal) guideModal.classList.add('hidden');
+        });
+        document.querySelectorAll('.guide-tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => renderGuideTab(btn.getAttribute('data-guide-tab')));
+        });
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (isRecording) stopRecording();
+            sendMessage();
+        });
+
+        // Auto-resize textarea & Enter untuk kirim
+        userInput.addEventListener('input', function () {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 144) + 'px';
+        });
+
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        newChatBtn.addEventListener('click', () => {
+            if (conversationHistory.length === 0) return;
+            conversationHistory = [];
+            renderWelcomeScreen();
+            showToast('Sesi konsultasi baru telah dimulai');
+        });
+
+        // Inisialisasi saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategoryFilters();
+            renderCases();
+            renderFocusChips();
+            renderChecklist();
+            renderWelcomeScreen();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
